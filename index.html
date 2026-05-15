@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central de Documentação · RTZ Marketplace</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:       #0a0c10;
+    --bg2:      #0f1117;
+    --card:     #13161e;
+    --card2:    #181c27;
+    --border:   #1f2435;
+    --border2:  #2a3050;
+    --accent:   #4f6ef7;
+    --accent2:  #7c3aed;
+    --green:    #22c55e;
+    --amber:    #f59e0b;
+    --red:      #ef4444;
+    --text:     #e2e6f3;
+    --muted:    #6b738f;
+    --subtle:   #323858;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BG ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,110,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,110,247,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── GLOW ORBS ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(80px);
+    opacity: 0.4;
+  }
+  .orb-1 { width: 500px; height: 500px; top: -150px; right: -100px; background: radial-gradient(circle, rgba(79,110,247,0.2), transparent 70%); }
+  .orb-2 { width: 400px; height: 400px; bottom: 10%; left: -120px; background: radial-gradient(circle, rgba(124,58,237,0.15), transparent 70%); }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .nav-logo {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #4f6ef7, #7c3aed);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800;
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -1px;
+  }
+  .nav-name {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .nav-name span { color: var(--muted); font-weight: 400; }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .nav-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 80px 40px 60px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #7c9bff;
+    background: rgba(79,110,247,0.08);
+    border: 1px solid rgba(79,110,247,0.2);
+    border-radius: 6px;
+    padding: 5px 12px;
+    margin-bottom: 24px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #4f6ef7;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+  .hero h1 .line-muted { color: var(--muted); font-weight: 300; }
+  .hero h1 .line-accent {
+    background: linear-gradient(90deg, #4f6ef7 0%, #a78bfa 50%, #f472b6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex;
+    gap: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    max-width: 520px;
+  }
+  .stat {
+    flex: 1;
+    padding: 16px 20px;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-size: 22px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-num.blue { color: #7c9bff; }
+  .stat-num.green { color: var(--green); }
+  .stat-num.amber { color: var(--amber); }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .filter-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .filter-btn {
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { background: var(--card2); color: var(--text); }
+  .filter-btn.active {
+    background: rgba(79,110,247,0.12);
+    border-color: rgba(79,110,247,0.35);
+    color: #8ba4ff;
+  }
+
+  /* ── GRID DE POPS ── */
+  .pops-grid {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  /* ── CARD POP ── */
+  .pop-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+    animation: card-in 0.4s ease both;
+  }
+  .pop-card:hover {
+    border-color: var(--border2);
+    background: var(--card2);
+    transform: translateY(-2px);
+  }
+  .pop-card.available:hover { border-color: rgba(79,110,247,0.4); }
+  .pop-card.wip { opacity: 0.6; cursor: default; pointer-events: none; }
+
+  /* Linha colorida no topo do card */
+  .pop-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 24px; right: 24px;
+    height: 2px;
+    border-radius: 0 0 4px 4px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .pop-card.available::before { background: linear-gradient(90deg, #4f6ef7, #a78bfa); }
+  .pop-card.available:hover::before { opacity: 1; }
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .pop-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .icon-blue   { background: rgba(79,110,247,0.12); border: 1px solid rgba(79,110,247,0.2); }
+  .icon-purple { background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.2); }
+  .icon-green  { background: rgba(34,197,94,0.1);  border: 1px solid rgba(34,197,94,0.2); }
+  .icon-amber  { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+  .icon-pink   { background: rgba(244,114,182,0.1);border: 1px solid rgba(244,114,182,0.2); }
+  .icon-teal   { background: rgba(20,184,166,0.1); border: 1px solid rgba(20,184,166,0.2); }
+  .icon-red    { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.2); }
+
+  /* status badge */
+  .status-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .badge-live {
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.25);
+    color: #4ade80;
+  }
+  .badge-wip {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    color: #fbbf24;
+  }
+
+  .pop-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .pop-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .pop-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    flex: 1;
+    margin-bottom: 16px;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mktp-pills {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .mktp-pill {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+  .pill-all    { background: rgba(79,110,247,0.08); border-color: rgba(79,110,247,0.2); color: #8ba4ff; }
+  .pill-erp    { background: rgba(124,58,237,0.08); border-color: rgba(124,58,237,0.2); color: #c4b5fd; }
+
+  .card-arrow {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(79,110,247,0.1);
+    border: 1px solid rgba(79,110,247,0.2);
+    display: flex; align-items: center; justify-content: center;
+    color: #8ba4ff;
+    font-size: 14px;
+    transition: background 0.2s, transform 0.2s;
+    flex-shrink: 0;
+  }
+  .pop-card:hover .card-arrow {
+    background: rgba(79,110,247,0.2);
+    transform: translateX(2px);
+  }
+  .card-arrow.disabled {
+    background: var(--card2);
+    border-color: var(--border);
+    color: var(--muted);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 24px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  footer strong { color: var(--text); }
+
+  /* ── STAGGER DELAYS ── */
+  .pop-card:nth-child(1)  { animation-delay: 0.05s; }
+  .pop-card:nth-child(2)  { animation-delay: 0.10s; }
+  .pop-card:nth-child(3)  { animation-delay: 0.15s; }
+  .pop-card:nth-child(4)  { animation-delay: 0.20s; }
+  .pop-card:nth-child(5)  { animation-delay: 0.25s; }
+  .pop-card:nth-child(6)  { animation-delay: 0.30s; }
+  .pop-card:nth-child(7)  { animation-delay: 0.35s; }
+  .pop-card:nth-child(8)  { animation-delay: 0.40s; }
+  .pop-card:nth-child(9)  { animation-delay: 0.45s; }
+
+  @media (max-width: 640px) {
+    nav, .hero, .filter-bar, .pops-grid, footer {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    .hero { padding-top: 48px; }
+    .pops-grid { grid-template-columns: 1fr; }
+    .stats-bar { flex-direction: column; }
+    .stat { border-right: none; border-bottom: 1px solid var(--border); }
+    .stat:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">Rz</div>
+    <div class="nav-name">RTZ Marketplace <span>/ Docs</span></div>
+  </div>
+  <div class="nav-right">
+    <span class="nav-badge">v1.0</span>
+    <span class="nav-badge">2025</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Central de Documentação Interna</div>
+  <h1>
+    <span class="line-muted">Processos</span><br>
+    <span class="line-accent">Operacionais</span><br>
+    <span class="line-muted">Padrão</span>
+  </h1>
+  <p class="hero-desc">
+    Todos os POPs da RTZ Marketplace em um só lugar. Consulte, execute e mantenha os processos internos sempre atualizados.
+  </p>
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num blue">08</div>
+      <div class="stat-label">Total de POPs</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num green">08</div>
+      <div class="stat-label">Publicados</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num amber">00</div>
+      <div class="stat-label">Em desenvolvimento</div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER -->
+<div class="filter-bar">
+  <span class="filter-label">Filtrar:</span>
+  <button class="filter-btn active" onclick="filter('all', this)">Todos</button>
+  <button class="filter-btn" onclick="filter('live', this)">Publicados</button>
+  <button class="filter-btn" onclick="filter('wip', this)">Em desenvolvimento</button>
+</div>
+
+<!-- GRID -->
+<div class="pops-grid" id="grid">
+
+  <!-- POP-001 -->
+  <a class="pop-card available" href="POP-001-Cadastro-Novo-Cliente.html" data-status="live">
+    <div class="card-top">
+      <div class="pop-icon icon-blue">🪪</div>
+      <span class="status-badge badge-live">● Publicado</span>
+    </div>
+    <div class="pop-code">POP-001</div>
+    <div class="pop-title">Cadastro de Novo Cliente em Marketplaces</div>
+    <div class="pop-desc">Coleta de documentos, criação de conta e conversão de perfil CPF → CNPJ nas plataformas.</div>
+    <div class="card-footer">
+      <div class="mktp-pills">
+        <span class="mktp-pill pill-all">Todos os Mktps</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  </a>
+
+  <!-- POP-002 -->
+  <a class="pop-card available" href="POP-002-Implementacao-Catalogo.html" data-status="live">
+    <div class="card-top">
+      <div class="pop-icon icon-purple">📦</div>
+      <span class="status-badge badge-live">● Publicado</span>
+    </div>
+    <div class="pop-code">POP-002</div>
+    <div class="pop-title">Implementação do Catálogo</div>
+    <div class="pop-desc">Pesquisa de mercado, análise do catálogo do cliente e definição de estratégia de posicionamento.</div>
+    <div class="card-footer">
+      <div class="mktp-pills">
+        <span class="mktp-pill pill-all">Todos os Mktps</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  </a>
+
+  <!-- POP-003 -->
+  <a class="pop-card available" href="POP-003-Integracao-ERP.html" data-status="live">
+    <div class="card-top">
+      <div class="pop-icon icon-teal">🔗</div>
+      <span class="status-badge badge-live">● Publicado</span>
+    </div>
+    <div class="pop-code">POP-003</div>
+    <div class="pop-title">Criação e Integração com Sistema ERP</div>
+    <div class="pop-desc">Configuração e integração do ERP do cliente com os canais de venda nos marketplaces.</div>
+    <div class="card-footer">
+      <div class="mktp-pills">
+        <span class="mktp-pill pill-erp">ERP</span>
+        <span class="mktp-pill pill-all">Todos os Mktps</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  </a>
+
+  <!-- POP-004 -->
+  <a class="pop-card available" href="POP-004-Cadastro-Anuncios.html" data-status="live">
+    <div class="card-top">
+      <div class="pop-icon icon-green">📝</div>
+      <span class="status-badge badge-live">● Publicado</span>
+    </div>
+    <div class="pop-code">POP-004</div>
+    <div class="pop-title">Cadastro dos Anúncios</div>
+    <div class="pop-desc">Cadastro dos produtos no ERP e publicação integrada nos marketplaces, com dois caminhos conforme situação do cliente.</div>
+    <div class="card-footer">
+      <div class="mktp-pills">
+        <span class="mktp-pill pill-erp">ERP</span>
+        <span class="mktp-pill pill-all">Todos os Mktps</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  </a>
+
+  <!-- POP-005 -->
+  <a class="pop-card available" href="POP-005-Tipo-Anuncio-Estrategia.html" data-status="live">
+    <div class="card-top">
+      <div class="pop-icon icon-amber">🎯</div>
+      <span class="status-badge badge-live">● Publicado</span>
+    </div>
+    <div class="pop-code">POP-005</div>
+    <div class="pop-title">Definição do Tipo de Anúncio e Estratégia</div>
+    <div class="pop-desc">Pesquisa de palavras-chave, criação de títulos e descrições otimizados, atributos, variações e estratégia de publicação.</div>
+    <div class="card-footer">
+      <div class="mktp-pills">
+        <span class="mktp-pill pill-all">Todos os Mktps</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  </a>
+
+  <!-- POP-006 -->
+  <a class="pop-card available" href="POP-006-Central-Marketing.html" data-status="live">
+    <div class="card-top">
+      <div class="pop-icon icon-pink">📣</div>
+      <span class="status-badge badge-live">● Publicado</span>
+    </div>
+    <div class="pop-code">POP-006</div>
+    <div class="pop-title">Inclusão dos Anúncios na Central de Marketing</div>
+    <div class="pop-desc">Precificação estratégica, promoções, cupons, Oferta Relâmpago diária, afiliados e transmissão de chat.</div>
+    <div class="card-footer">
+      <div class="mktp-pills">
+        <span class="mktp-pill pill-all">Todos os Mktps</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  </a>
+
+  <!-- POP-007 -->
+  <a class="pop-card available" href="POP-007-Decoracao-Loja.html" data-status="live">
+    <div class="card-top">
+      <div class="pop-icon icon-purple">🏪</div>
+      <span class="status-badge badge-live">● Publicado</span>
+    </div>
+    <div class="pop-code">POP-007</div>
+    <div class="pop-title">Estruturação da Decoração da Loja</div>
+    <div class="pop-desc">Brief com cliente, identidade visual, banners, estrutura da vitrine, aprovação e manutenção semanal.</div>
+    <div class="card-footer">
+      <div class="mktp-pills">
+        <span class="mktp-pill pill-all">Todos os Mktps</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  </a>
+
+  <!-- POP-008 removido — conteúdo incorporado ao POP-006 (Central de Marketing) -->
+
+  <!-- POP-009 -->
+  <a class="pop-card available" href="POP-009-Impulsionamento-Performance.html" data-status="live">
+    <div class="card-top">
+      <div class="pop-icon icon-amber">🚀</div>
+      <span class="status-badge badge-live">● Publicado</span>
+    </div>
+    <div class="pop-code">POP-009</div>
+    <div class="pop-title">Impulsionamento e Campanhas de Performance</div>
+    <div class="pop-desc">Análise orgânica, ativação conservadora de Ads, escalonamento de campanhas e gestão contínua de performance.</div>
+    <div class="card-footer">
+      <div class="mktp-pills">
+        <span class="mktp-pill pill-all">Todos os Mktps</span>
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  </a>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span><strong>RTZ Marketplace</strong> · Central de Documentação Interna</span>
+  <span>8 POPs mapeados · Versão 1.0 · Mai 2025</span>
+</footer>
+
+<script>
+  function filter(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.pop-card');
+    cards.forEach(card => {
+      const status = card.getAttribute('data-status');
+      if (type === 'all') {
+        card.style.display = '';
+      } else if (type === 'live') {
+        card.style.display = status === 'live' ? '' : 'none';
+      } else if (type === 'wip') {
+        card.style.display = status === 'wip' ? '' : 'none';
+      }
+    });
+  }
+</script>
+</body>
+</html>

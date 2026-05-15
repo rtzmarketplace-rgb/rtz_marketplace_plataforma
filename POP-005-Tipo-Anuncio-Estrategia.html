@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP-005 — Tipo de Anúncio e Estratégia | RTZ Marketplace</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:      #0a0c10;
+    --bg2:     #0f1117;
+    --card:    #13161e;
+    --card2:   #181c27;
+    --border:  #1f2435;
+    --border2: #2a3050;
+    --amber:   #f59e0b;
+    --green:   #22c55e;
+    --blue:    #4f6ef7;
+    --purple:  #7c3aed;
+    --red:     #ef4444;
+    --text:    #e2e6f3;
+    --muted:   #6b738f;
+    --subtle:  #323858;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(245,158,11,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,158,11,0.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,12,16,0.88);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+  .nav-logo {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fff;
+    font-family: 'JetBrains Mono', monospace; letter-spacing: -1px;
+  }
+  .nav-name { font-size: 14px; font-weight: 600; }
+  .nav-name span { color: var(--muted); font-weight: 400; }
+  .nav-back {
+    font-size: 12px; color: var(--muted);
+    text-decoration: none; display: flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border2); border-radius: 8px; padding: 5px 12px;
+    transition: all 0.2s;
+  }
+  .nav-back:hover { background: var(--card2); color: var(--text); }
+
+  /* ── HEADER ── */
+  .header {
+    position: relative; z-index: 1;
+    background: linear-gradient(160deg, #0d0a04 0%, #151005 60%, #1a1406 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .header::before {
+    content: ''; position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner { max-width: 960px; margin: 0 auto; padding: 48px 40px 40px; position: relative; }
+  .doc-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.22);
+    border-radius: 6px; padding: 4px 12px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    color: #fbbf24; text-transform: uppercase; margin-bottom: 20px;
+  }
+  .doc-badge span { opacity: 0.55; }
+  .header h1 { font-size: 32px; font-weight: 700; line-height: 1.2; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .header h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #fbbf24, #f59e0b);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .header-sub { font-size: 14px; color: var(--muted); font-weight: 300; }
+  .header-meta {
+    display: flex; flex-wrap: wrap; gap: 24px;
+    margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border);
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 3px; }
+  .meta-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .meta-value { font-size: 13px; font-weight: 500; }
+  .meta-value.status { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+  .meta-value.status::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* ── MAIN ── */
+  .main { max-width: 960px; margin: 0 auto; padding: 40px 40px 80px; position: relative; z-index: 1; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 32px; }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .section-number {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fbbf24;
+    font-family: 'JetBrains Mono', monospace; flex-shrink: 0;
+  }
+  .section-title { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+
+  /* ── OBJETIVO ── */
+  .objective-text { font-size: 15px; color: var(--text); line-height: 1.75; font-weight: 300; }
+  .objective-text strong { font-weight: 600; color: #fff; }
+
+  /* ── RESPONSÁVEL ── */
+  .responsible-card { display: flex; align-items: center; gap: 20px; }
+  .avatar {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; flex-shrink: 0;
+  }
+  .responsible-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .responsible-info p  { font-size: 13px; color: var(--muted); }
+  .responsible-tags { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 6px;
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); color: #fbbf24;
+  }
+
+  /* ── STEPS ── */
+  .steps-list { display: flex; flex-direction: column; }
+  .step { display: grid; grid-template-columns: 48px 1fr; position: relative; }
+  .step:not(:last-child) .step-line {
+    position: absolute; left: 23px; top: 48px; bottom: -1px;
+    width: 2px; background: var(--border);
+  }
+  .step-left { display: flex; flex-direction: column; align-items: center; padding-top: 14px; }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--card2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace; color: var(--muted);
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .step-num.active  { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .step-num.kw      { background: rgba(79,110,247,0.2); border-color: var(--blue); color: #8ba4ff; }
+  .step-num.done    { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .step-content { padding: 10px 0 24px 16px; }
+  .step-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #fff; }
+  .step-desc  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .step-badge {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+  }
+  .badge-kw      { background: rgba(79,110,247,0.12); color: #8ba4ff; border: 1px solid rgba(79,110,247,0.28); }
+  .badge-copy    { background: rgba(245,158,11,0.1);  color: #fbbf24; border: 1px solid rgba(245,158,11,0.25); }
+  .badge-attr    { background: rgba(124,58,237,0.1);  color: #c4b5fd; border: 1px solid rgba(124,58,237,0.25); }
+  .badge-var     { background: rgba(20,184,166,0.1);  color: #5eead4; border: 1px solid rgba(20,184,166,0.25); }
+  .badge-strat   { background: rgba(239,68,68,0.1);   color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+  .badge-output  { background: rgba(34,197,94,0.1);   color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+
+  .sub-steps { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .sub-step {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 12px; color: var(--muted);
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .sub-step-dot {
+    width: 18px; height: 18px; border-radius: 5px;
+    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.22);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #fbbf24;
+    flex-shrink: 0; font-family: 'JetBrains Mono', monospace;
+  }
+  .sub-step-dot.blue   { background: rgba(79,110,247,0.1);  border-color: rgba(79,110,247,0.25);  color: #8ba4ff; }
+  .sub-step-dot.purple { background: rgba(124,58,237,0.1);  border-color: rgba(124,58,237,0.25);  color: #c4b5fd; }
+  .sub-step-dot.teal   { background: rgba(20,184,166,0.1);  border-color: rgba(20,184,166,0.25);  color: #5eead4; }
+  .sub-step-dot.red    { background: rgba(239,68,68,0.1);   border-color: rgba(239,68,68,0.25);   color: #f87171; }
+  .sub-step-dot.green  { background: rgba(34,197,94,0.1);   border-color: rgba(34,197,94,0.25);   color: #4ade80; }
+
+  /* ── KW PILL ── */
+  .kw-example {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(79,110,247,0.1); border: 1px solid rgba(79,110,247,0.22);
+    border-radius: 6px; padding: 3px 10px;
+    font-size: 11px; font-weight: 500; color: #8ba4ff;
+    font-family: 'JetBrains Mono', monospace;
+    margin: 2px;
+  }
+
+  /* ── TITLE ANATOMY ── */
+  .title-anatomy {
+    margin-top: 12px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .title-anatomy-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .title-preview {
+    font-size: 13px; font-weight: 600; color: #fff;
+    line-height: 1.5; margin-bottom: 12px;
+    padding: 10px 14px;
+    background: var(--bg2); border: 1px solid var(--border2); border-radius: 8px;
+  }
+  .title-parts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .title-part {
+    font-size: 10px; font-weight: 600; padding: 4px 10px;
+    border-radius: 6px; border: 1px solid;
+  }
+  .tp-kw     { background: rgba(79,110,247,0.1);  border-color: rgba(79,110,247,0.25);  color: #8ba4ff; }
+  .tp-brand  { background: rgba(245,158,11,0.1);  border-color: rgba(245,158,11,0.25);  color: #fbbf24; }
+  .tp-attr   { background: rgba(124,58,237,0.1);  border-color: rgba(124,58,237,0.25);  color: #c4b5fd; }
+  .tp-diff   { background: rgba(20,184,166,0.1);  border-color: rgba(20,184,166,0.25);  color: #5eead4; }
+
+  /* ── STRATEGY CARDS ── */
+  .strat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .strat-card {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .strat-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .strat-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .strat-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .strat-desc { font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .strat-tag  {
+    display: inline-block; font-size: 9px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 4px; margin-top: 8px; border: 1px solid;
+  }
+
+  /* ── INSIGHT / WARN ── */
+  .insight-box {
+    margin-top: 10px;
+    background: rgba(245,158,11,0.05);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-left: 3px solid var(--amber);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 12px; color: #fbbf24; line-height: 1.6;
+  }
+  .insight-box strong { color: #fde68a; }
+  .info-box {
+    margin-top: 10px;
+    background: rgba(79,110,247,0.05);
+    border: 1px solid rgba(79,110,247,0.2);
+    border-left: 3px solid var(--blue);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 12px; color: #8ba4ff; line-height: 1.6;
+  }
+  .info-box strong { color: #bfcfff; }
+
+  /* ── FLUXOGRAMA ── */
+  .flowchart-wrapper {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px 24px; overflow-x: auto;
+  }
+
+  /* ── OBSERVAÇÕES ── */
+  .obs-list { display: flex; flex-direction: column; gap: 12px; }
+  .obs-item {
+    display: flex; gap: 14px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .obs-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .obs-icon.warn   { background: rgba(245,158,11,0.12); }
+  .obs-icon.info   { background: rgba(79,110,247,0.1); }
+  .obs-icon.danger { background: rgba(239,68,68,0.12); }
+  .obs-icon.tip    { background: rgba(34,197,94,0.1); }
+  .obs-body h4 { font-size: 13px; font-weight: 600; margin-bottom: 3px; color: #fff; }
+  .obs-body p  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    max-width: 960px; margin: 0 auto; padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--muted); flex-wrap: wrap; gap: 8px;
+  }
+  footer strong { color: var(--text); }
+
+  @media (max-width: 640px) {
+    nav, .header-inner, .main, footer { padding-left: 20px; padding-right: 20px; }
+    .strat-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">Rz</div>
+    <div class="nav-name">RTZ Marketplace <span>/ Docs</span></div>
+  </div>
+  <a class="nav-back" href="index.html">← Central de POPs</a>
+</nav>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="doc-badge"><span>RTZ Marketplace</span> &nbsp;/&nbsp; POP-005</div>
+    <h1>Tipo de Anúncio e<br><em>Estratégia de SEO</em></h1>
+    <p class="header-sub">Procedimento Operacional Padrão · Títulos, Descrições, Atributos, Variações e Estratégia de Publicação</p>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Código</span>
+        <span class="meta-value" style="font-family:'JetBrains Mono',monospace">POP-005</span>
+      </div>
+      <div class="meta-item"><span class="meta-label">Versão</span><span class="meta-value">1.0</span></div>
+      <div class="meta-item"><span class="meta-label">Criado em</span><span class="meta-value">Mai 2025</span></div>
+      <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value status">Ativo</span></div>
+      <div class="meta-item">
+        <span class="meta-label">Depende de</span>
+        <span class="meta-value" style="font-family:'JetBrains Mono',monospace;color:#fbbf24;">POP-002 · POP-004</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- 01 OBJETIVO -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">01</div>
+      <span class="section-title">Objetivo</span>
+    </div>
+    <div class="card">
+      <p class="objective-text">
+        Padronizar a criação de <strong>títulos, descrições, atributos e variações</strong> dos anúncios com as palavras-chave mais relevantes da semana e do mês em cada categoria, e definir a <strong>melhor estratégia de tipo de anúncio</strong> para cada produto — garantindo máxima visibilidade nas páginas de busca e a abordagem comercial correta desde o primeiro dia de publicação.
+      </p>
+    </div>
+  </section>
+
+  <!-- 02 RESPONSÁVEL -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">02</div>
+      <span class="section-title">Responsável</span>
+    </div>
+    <div class="card">
+      <div class="responsible-card">
+        <div class="avatar">S</div>
+        <div class="responsible-info">
+          <h3>Sócio / Gestor</h3>
+          <p>Responsável pela pesquisa de palavras-chave, criação dos textos e definição da estratégia</p>
+          <div class="responsible-tags">
+            <span class="tag">Pesquisa de palavras-chave</span>
+            <span class="tag">Copywriting de anúncios</span>
+            <span class="tag">Estratégia de tipo de anúncio</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 PASSO A PASSO -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">03</div>
+      <span class="section-title">Passo a Passo</span>
+    </div>
+    <div class="card">
+      <div class="steps-list">
+
+        <!-- PASSO 1 — PESQUISA DE PALAVRAS-CHAVE -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num kw">1</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-kw">🔍 Palavras-chave</div>
+            <div class="step-title">Pesquisar as palavras-chave mais usadas na categoria</div>
+            <div class="step-desc">Antes de escrever qualquer texto, levantar as palavras-chave com maior volume de busca da semana e do mês dentro de cada categoria dos produtos do cliente. Essa pesquisa orienta título, descrição e atributos.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot blue">A</div>
+                <div>Buscar os termos mais pesquisados na categoria usando as ferramentas de cada marketplace (ex: Shopee Keyword Tool, Mercado Livre Tendências)</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot blue">B</div>
+                <div>Levantar palavras-chave de <strong style="color:var(--text)">volume semanal</strong> (termos em alta no momento) e <strong style="color:var(--text)">volume mensal</strong> (termos consistentes)</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot blue">C</div>
+                <div>Analisar os títulos dos produtos mais vendidos na categoria e identificar os termos em comum</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot blue">D</div>
+                <div>Montar uma lista priorizada com as 10 a 15 melhores palavras-chave por produto ou categoria</div>
+              </div>
+            </div>
+            <div class="info-box">
+              💡 <strong>Exemplo de palavras-chave levantadas para "camiseta masculina":</strong><br>
+              <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;">
+                <span class="kw-example">camiseta masculina</span>
+                <span class="kw-example">camiseta slim fit</span>
+                <span class="kw-example">camiseta algodão</span>
+                <span class="kw-example">camiseta básica</span>
+                <span class="kw-example">camiseta dry fit</span>
+                <span class="kw-example">camiseta oversized</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 2 — TÍTULO -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">2</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-copy">✍️ Título</div>
+            <div class="step-title">Criar o título do anúncio com as palavras-chave principais</div>
+            <div class="step-desc">O título é o elemento de maior peso no ranqueamento dos marketplaces. Deve conter as palavras-chave mais relevantes de forma natural, respeitando o limite de caracteres de cada plataforma.</div>
+            <div class="title-anatomy">
+              <div class="title-anatomy-label">Anatomia de um título otimizado</div>
+              <div class="title-preview">Camiseta Masculina Slim Fit Algodão Premium — Básica Dry Fit Oversized</div>
+              <div class="title-parts">
+                <span class="title-part tp-kw">Palavra-chave principal</span>
+                <span class="title-part tp-attr">Atributo / Tipo</span>
+                <span class="title-part tp-attr">Material</span>
+                <span class="title-part tp-diff">Diferencial</span>
+                <span class="title-part tp-kw">Variações / KWs secundárias</span>
+              </div>
+            </div>
+            <div class="sub-steps" style="margin-top:10px;">
+              <div class="sub-step">
+                <div class="sub-step-dot">A</div>
+                <div>Iniciar com a palavra-chave principal (termo de maior volume)</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">B</div>
+                <div>Inserir atributos relevantes: material, tipo, gênero, uso</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">C</div>
+                <div>Incluir palavras-chave secundárias sem forçar — o título deve fazer sentido para o comprador</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">D</div>
+                <div>Respeitar o limite de caracteres: <strong style="color:var(--text)">Shopee 120 · Mercado Livre 60 · Shein 100 · TikTok Shop 255</strong></div>
+              </div>
+            </div>
+            <div class="insight-box">
+              ⚠️ <strong>Evitar:</strong> emojis no título, palavras em caixa alta excessivas, pontuação desnecessária e repetição da mesma palavra-chave mais de duas vezes. Prejudicam o ranqueamento.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 3 — DESCRIÇÃO -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">3</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-copy">📄 Descrição</div>
+            <div class="step-title">Escrever a descrição valorizando palavras-chave e benefícios</div>
+            <div class="step-desc">A descrição aprofunda as informações do produto, reforça as palavras-chave com naturalidade e convence o comprador. Deve ser clara, escaneável e orientada a benefícios — não apenas especificações técnicas.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot">1</div>
+                <div><strong style="color:var(--text)">Abertura:</strong> 1 a 2 frases destacando o principal benefício do produto e a palavra-chave principal</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">2</div>
+                <div><strong style="color:var(--text)">Benefícios em tópicos:</strong> listar os 4 a 6 principais diferenciais em bullet points curtos e diretos</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">3</div>
+                <div><strong style="color:var(--text)">Especificações técnicas:</strong> material, dimensões, peso, composição — com palavras-chave inseridas de forma natural</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">4</div>
+                <div><strong style="color:var(--text)">Chamada para ação:</strong> encerrar com uma frase que incentive a compra ou tire dúvidas frequentes</div>
+              </div>
+            </div>
+            <div class="info-box">
+              💡 <strong>Dica:</strong> as palavras-chave levantadas no passo 1 devem aparecer ao menos 2 a 3 vezes ao longo da descrição, distribuídas naturalmente — não agrupadas em bloco no final do texto.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 4 — ATRIBUTOS -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">4</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-attr">🏷️ Atributos</div>
+            <div class="step-title">Preencher todas as características e atributos do produto</div>
+            <div class="step-desc">Os atributos são campos específicos de cada categoria no marketplace (ex: material, cor, gênero, faixa etária, voltagem). Preencher todos os campos disponíveis — não apenas os obrigatórios — aumenta significativamente a chance de aparecer em filtros de busca.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot purple">A</div>
+                <div>Acessar a seção de atributos da categoria no marketplace e preencher <strong style="color:var(--text)">todos os campos visíveis</strong>, não só os marcados como obrigatórios</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot purple">B</div>
+                <div>Usar os termos exatos usados pelos compradores (ex: "algodão" em vez de "cotton") para aumentar compatibilidade com os filtros</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot purple">C</div>
+                <div>Verificar se há atributos relacionados a palavras-chave de alto volume (ex: "sem costura", "nacional", "importado") e preenchê-los com atenção</div>
+              </div>
+            </div>
+            <div class="insight-box">
+              ⚠️ <strong>Atenção:</strong> atributos incompletos reduzem a visibilidade do produto nos filtros laterais das páginas de busca. Um produto sem atributos completos perde posição para concorrentes com ficha mais completa, mesmo tendo preço e avaliações similares.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 5 — VARIAÇÕES -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">5</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-var">🎨 Variações</div>
+            <div class="step-title">Incluir todas as variações desejadas pelo cliente</div>
+            <div class="step-desc">Variações (cor, tamanho, modelo, kit) devem ser cadastradas dentro do mesmo anúncio — não como produtos separados. Isso concentra as avaliações, fortalece a reputação do anúncio e simplifica a experiência de compra.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot teal">A</div>
+                <div>Levantar com o cliente todas as variações disponíveis em estoque: cores, tamanhos, modelos, kits</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot teal">B</div>
+                <div>Cadastrar cada variação com sua própria foto, preço (se diferente) e quantidade de estoque</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot teal">C</div>
+                <div>Verificar se a variação mais atrativa (melhor preço ou mais popular) está definida como a opção padrão exibida no anúncio</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot teal">D</div>
+                <div>Confirmar que variações sem estoque estão marcadas como indisponíveis — nunca removidas — para não perder o histórico de avaliações</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 6 — ESTRATÉGIA DE ANÚNCIO -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">6</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-strat">🎯 Estratégia</div>
+            <div class="step-title">Definir o tipo de anúncio conforme a estratégia do gestor</div>
+            <div class="step-desc">Com base na análise do POP-002 (margem, concorrência, potencial de giro), o gestor define o tipo de anúncio mais adequado para cada produto. A escolha impacta diretamente a visibilidade, o custo e o retorno do anúncio.</div>
+            <div class="strat-grid">
+              <div class="strat-card">
+                <div class="strat-card-top">
+                  <div class="strat-icon" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);">🌱</div>
+                  <div class="strat-name">Anúncio Orgânico</div>
+                </div>
+                <div class="strat-desc">Produto publica sem impulsionamento pago. Depende exclusivamente de SEO, atributos e reputação para ganhar posição. Indicado para produtos com alta margem ou que já têm histórico de vendas.</div>
+                <span class="strat-tag" style="background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.25);color:#4ade80;">Baixo custo · longo prazo</span>
+              </div>
+              <div class="strat-card">
+                <div class="strat-card-top">
+                  <div class="strat-icon" style="background:rgba(79,110,247,0.1);border:1px solid rgba(79,110,247,0.2);">⚡</div>
+                  <div class="strat-name">Anúncio Patrocinado</div>
+                </div>
+                <div class="strat-desc">Produto impulsionado com verba de anúncio pago dentro da plataforma. Ganha posição imediata nas buscas. Indicado para produtos âncora, lançamentos ou categorias muito competitivas.</div>
+                <span class="strat-tag" style="background:rgba(79,110,247,0.08);border-color:rgba(79,110,247,0.25);color:#8ba4ff;">Resultado imediato · requer verba</span>
+              </div>
+              <div class="strat-card">
+                <div class="strat-card-top">
+                  <div class="strat-icon" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);">🏆</div>
+                  <div class="strat-name">Anúncio Premium / Ouro</div>
+                </div>
+                <div class="strat-desc">Tipo especial disponível no Mercado Livre. Oferece frete grátis, maior exposição e mais recursos no anúncio. Indicado para produtos com margem suficiente para absorver a comissão mais alta.</div>
+                <span class="strat-tag" style="background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.25);color:#fbbf24;">Alta exposição · comissão maior</span>
+              </div>
+              <div class="strat-card">
+                <div class="strat-card-top">
+                  <div class="strat-icon" style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);">🔀</div>
+                  <div class="strat-name">Misto (Orgânico + Pago)</div>
+                </div>
+                <div class="strat-desc">Combina SEO forte com impulsionamento seletivo. O produto parte do orgânico e recebe verba paga nas semanas de menor desempenho ou em datas sazonais relevantes.</div>
+                <span class="strat-tag" style="background:rgba(124,58,237,0.08);border-color:rgba(124,58,237,0.25);color:#c4b5fd;">Flexível · melhor custo-benefício</span>
+              </div>
+            </div>
+            <div class="insight-box" style="margin-top:12px;">
+              💡 <strong>Regra geral:</strong> produtos novos sem histórico de avaliações se beneficiam de impulsionamento inicial para gerar as primeiras vendas e avaliações. Após atingir 10+ avaliações positivas, o orgânico tende a se sustentar melhor.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 7 — CONCLUSÃO -->
+        <div class="step">
+          <div class="step-left"><div class="step-num done">7</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-output">✔️ Conclusão</div>
+            <div class="step-title">Revisar e aplicar nos anúncios</div>
+            <div class="step-desc">Revisar título, descrição, atributos e variações de cada produto antes de publicar ou atualizar os anúncios já no ar. Após aplicação, o processo avança para o POP-006 (Central de Marketing) e POP-008 (Impulsionamento).</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 FLUXOGRAMA -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">04</div>
+      <span class="section-title">Fluxograma</span>
+    </div>
+    <div class="flowchart-wrapper">
+      <svg width="100%" viewBox="0 0 860 500" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Fluxograma de Tipo de Anúncio e Estratégia de SEO</title>
+        <desc>Fluxo sequencial: pesquisa de palavras-chave, criação de título e descrição, preenchimento de atributos, variações, definição de estratégia e publicação.</desc>
+        <defs>
+          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#323858" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- INÍCIO -->
+        <rect x="290" y="16" width="240" height="44" rx="22" fill="#1c2030" stroke="#f59e0b" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="410" y="38">Anúncios cadastrados — POP-004 ok</text>
+
+        <line x1="410" y1="60" x2="410" y2="90" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+
+        <!-- 1 PALAVRAS-CHAVE -->
+        <rect x="270" y="90" width="280" height="54" rx="10" fill="#0c0e1a" stroke="#4f6ef7" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#8ba4ff" text-anchor="middle" dominant-baseline="central" x="410" y="110">🔍 Pesquisar palavras-chave</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="130">Volume semanal e mensal por categoria</text>
+
+        <line x1="410" y1="144" x2="410" y2="172" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+
+        <!-- 2 TÍTULO -->
+        <rect x="270" y="172" width="280" height="54" rx="10" fill="#1a1508" stroke="#f59e0b" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="410" y="192">✍️ Criar título otimizado</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="212">KW principal + atributos + KWs secundárias</text>
+
+        <line x1="410" y1="226" x2="410" y2="254" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+
+        <!-- 3 DESCRIÇÃO -->
+        <rect x="270" y="254" width="280" height="54" rx="10" fill="#1a1508" stroke="#f59e0b" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="410" y="274">📄 Escrever descrição</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="294">Benefícios · specs · KWs distribuídas</text>
+
+        <!-- 4 e 5 LADO A LADO -->
+        <line x1="410" y1="308" x2="410" y2="326" stroke="#f59e0b" stroke-width="1.5"/>
+        <line x1="200" y1="326" x2="620" y2="326" stroke="#f59e0b" stroke-width="1.5"/>
+        <line x1="200" y1="326" x2="200" y2="340" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+        <line x1="620" y1="326" x2="620" y2="340" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+
+        <rect x="80" y="340" width="240" height="54" rx="10" fill="#1a1508" stroke="#f59e0b" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="200" y="360">🏷️ Preencher atributos</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="200" y="378">Todos os campos da categoria</text>
+
+        <rect x="500" y="340" width="240" height="54" rx="10" fill="#1a1508" stroke="#f59e0b" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="620" y="360">🎨 Incluir variações</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="620" y="378">Cor · tamanho · kit · estoque por var.</text>
+
+        <!-- CONVERGÊNCIA -->
+        <line x1="200" y1="394" x2="200" y2="420" stroke="#323858" stroke-width="1.5"/>
+        <line x1="200" y1="420" x2="410" y2="420" stroke="#323858" stroke-width="1.5"/>
+        <line x1="620" y1="394" x2="620" y2="420" stroke="#323858" stroke-width="1.5"/>
+        <line x1="620" y1="420" x2="410" y2="420" stroke="#323858" stroke-width="1.5"/>
+        <line x1="410" y1="420" x2="410" y2="434" stroke="#323858" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+        <!-- 6 ESTRATÉGIA -->
+        <rect x="270" y="434" width="280" height="44" rx="10" fill="#0c0a04" stroke="#f59e0b" stroke-width="1.5"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="410" y="456">🎯 Definir estratégia de anúncio</text>
+
+        <line x1="410" y1="478" x2="410" y2="490" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-green)"/>
+        <rect x="280" y="490" width="260" height="4" rx="2" fill="#0d1a0f" stroke="#22c55e" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="9" font-weight="600" fill="#4ade80" text-anchor="middle" dominant-baseline="central" x="410" y="492">✔️ Anúncio pronto → POP-006 / POP-008</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 05 OBSERVAÇÕES -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">05</div>
+      <span class="section-title">Observações e Exceções</span>
+    </div>
+    <div class="obs-list">
+      <div class="obs-item">
+        <div class="obs-icon warn">⚠️</div>
+        <div class="obs-body">
+          <h4>Palavras-chave mudam com frequência</h4>
+          <p>Os termos mais buscados variam por sazonalidade, tendências e eventos. Revisitar a pesquisa de palavras-chave pelo menos uma vez por mês e atualizar títulos e descrições quando houver mudanças relevantes no volume de busca.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon warn">⚠️</div>
+        <div class="obs-body">
+          <h4>Cada marketplace tem suas próprias regras de título</h4>
+          <p>O limite de caracteres, o uso de maiúsculas e os termos proibidos variam por plataforma. Nunca copiar o mesmo título de uma plataforma para outra sem adaptar. Um título bloqueado atrasa a publicação do anúncio.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon info">ℹ️</div>
+        <div class="obs-body">
+          <h4>Produto sem variações disponíveis no momento</h4>
+          <p>Se o cliente ainda não tem todas as variações em estoque, publicar o anúncio com as disponíveis e adicionar as demais à medida que chegarem. Não adiar a publicação aguardando um catálogo completo.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon danger">🚫</div>
+        <div class="obs-body">
+          <h4>Não usar palavras-chave de marcas concorrentes</h4>
+          <p>Inserir nomes de marcas concorrentes no título ou descrição para atrair buscas é prática proibida pelos marketplaces e pode resultar em bloqueio do anúncio ou suspensão da conta.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon tip">💡</div>
+        <div class="obs-body">
+          <h4>Testar variações de título (A/B)</h4>
+          <p>Quando possível, registrar o título original e testar uma variação após 2 semanas. Comparar o CTR (taxa de clique) e posição nas buscas antes e depois. Manter o que performar melhor e documentar o resultado.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span><strong>RTZ Marketplace</strong> · Central de Documentação Interna</span>
+  <span>POP-005 · Versão 1.0 · Mai 2025</span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP-007 — Decoração da Loja | RTZ Marketplace</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:      #0a0c10;
+    --bg2:     #0f1117;
+    --card:    #13161e;
+    --card2:   #181c27;
+    --border:  #1f2435;
+    --border2: #2a3050;
+    --indigo:  #6366f1;
+    --purple:  #7c3aed;
+    --pink:    #ec4899;
+    --amber:   #f59e0b;
+    --green:   #22c55e;
+    --teal:    #14b8a6;
+    --text:    #e2e6f3;
+    --muted:   #6b738f;
+    --subtle:  #323858;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(99,102,241,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,12,16,0.88); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+  .nav-logo {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fff;
+    font-family: 'JetBrains Mono', monospace; letter-spacing: -1px;
+  }
+  .nav-name { font-size: 14px; font-weight: 600; }
+  .nav-name span { color: var(--muted); font-weight: 400; }
+  .nav-back {
+    font-size: 12px; color: var(--muted);
+    text-decoration: none; display: flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border2); border-radius: 8px; padding: 5px 12px;
+    transition: all 0.2s;
+  }
+  .nav-back:hover { background: var(--card2); color: var(--text); }
+
+  /* ── HEADER ── */
+  .header {
+    position: relative; z-index: 1;
+    background: linear-gradient(160deg, #0c0a14 0%, #110e1f 60%, #160e24 100%);
+    border-bottom: 1px solid var(--border); overflow: hidden;
+  }
+  .header::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header::after {
+    content: ''; position: absolute; bottom: -60px; left: 15%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(236,72,153,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner { max-width: 960px; margin: 0 auto; padding: 48px 40px 40px; position: relative; }
+  .doc-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.22);
+    border-radius: 6px; padding: 4px 12px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    color: #a5b4fc; text-transform: uppercase; margin-bottom: 20px;
+  }
+  .doc-badge span { opacity: 0.55; }
+  .header h1 { font-size: 32px; font-weight: 700; line-height: 1.2; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .header h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #a5b4fc, #6366f1);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .header-sub { font-size: 14px; color: var(--muted); font-weight: 300; }
+  .header-meta {
+    display: flex; flex-wrap: wrap; gap: 24px;
+    margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border);
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 3px; }
+  .meta-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .meta-value { font-size: 13px; font-weight: 500; }
+  .meta-value.status { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+  .meta-value.status::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* ── MAIN ── */
+  .main { max-width: 960px; margin: 0 auto; padding: 40px 40px 80px; position: relative; z-index: 1; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 32px; }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .section-number {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #a5b4fc;
+    font-family: 'JetBrains Mono', monospace; flex-shrink: 0;
+  }
+  .section-title { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+
+  /* ── OBJETIVO ── */
+  .objective-text { font-size: 15px; color: var(--text); line-height: 1.75; font-weight: 300; }
+  .objective-text strong { font-weight: 600; color: #fff; }
+
+  /* ── RESPONSÁVEL ── */
+  .responsible-card { display: flex; align-items: center; gap: 20px; }
+  .avatar {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(135deg, #6366f1, #ec4899);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; flex-shrink: 0;
+  }
+  .responsible-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .responsible-info p  { font-size: 13px; color: var(--muted); }
+  .responsible-tags { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 6px;
+    background: rgba(99,102,241,0.08); border: 1px solid rgba(99,102,241,0.2); color: #a5b4fc;
+  }
+  .tag.client { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.2); color: #fbbf24; }
+
+  /* ── STEPS ── */
+  .steps-list { display: flex; flex-direction: column; }
+  .step { display: grid; grid-template-columns: 48px 1fr; position: relative; }
+  .step:not(:last-child) .step-line {
+    position: absolute; left: 23px; top: 48px; bottom: -1px;
+    width: 2px; background: var(--border);
+  }
+  .step-left { display: flex; flex-direction: column; align-items: center; padding-top: 14px; }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--card2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace; color: var(--muted);
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .step-num.active  { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .step-num.client  { background: rgba(245,158,11,0.15); border-color: var(--amber); color: var(--amber); }
+  .step-num.done    { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .step-content { padding: 10px 0 24px 16px; }
+  .step-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #fff; }
+  .step-desc  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .step-badge {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+  }
+  .badge-brief   { background: rgba(245,158,11,0.1);  color: #fbbf24; border: 1px solid rgba(245,158,11,0.25); }
+  .badge-identity{ background: rgba(99,102,241,0.1);  color: #a5b4fc; border: 1px solid rgba(99,102,241,0.25); }
+  .badge-banner  { background: rgba(236,72,153,0.1);  color: #f9a8d4; border: 1px solid rgba(236,72,153,0.25); }
+  .badge-store   { background: rgba(20,184,166,0.1);  color: #5eead4; border: 1px solid rgba(20,184,166,0.25); }
+  .badge-promo   { background: rgba(239,68,68,0.1);   color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+  .badge-review  { background: rgba(124,58,237,0.1);  color: #c4b5fd; border: 1px solid rgba(124,58,237,0.25); }
+  .badge-output  { background: rgba(34,197,94,0.1);   color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+
+  .sub-steps { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .sub-step {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 12px; color: var(--muted);
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .sub-step-dot {
+    width: 18px; height: 18px; border-radius: 5px;
+    background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.22);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #a5b4fc;
+    flex-shrink: 0; font-family: 'JetBrains Mono', monospace;
+  }
+  .sub-step-dot.amber  { background: rgba(245,158,11,0.1);  border-color: rgba(245,158,11,0.25);  color: #fbbf24; }
+  .sub-step-dot.pink   { background: rgba(236,72,153,0.1);  border-color: rgba(236,72,153,0.25);  color: #f9a8d4; }
+  .sub-step-dot.teal   { background: rgba(20,184,166,0.1);  border-color: rgba(20,184,166,0.25);  color: #5eead4; }
+  .sub-step-dot.purple { background: rgba(124,58,237,0.1);  border-color: rgba(124,58,237,0.25);  color: #c4b5fd; }
+  .sub-step-dot.green  { background: rgba(34,197,94,0.1);   border-color: rgba(34,197,94,0.25);   color: #4ade80; }
+  .sub-step-dot.red    { background: rgba(239,68,68,0.1);   border-color: rgba(239,68,68,0.25);   color: #f87171; }
+
+  /* ── STORE MOCKUP ── */
+  .store-mockup {
+    margin-top: 14px;
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 12px; overflow: hidden;
+  }
+  .mockup-bar {
+    background: var(--card2); border-bottom: 1px solid var(--border);
+    padding: 8px 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .mockup-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .mockup-label { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-left: 8px; }
+  .mockup-body { padding: 0; }
+
+  /* zonas da loja */
+  .zone {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .zone:last-child { border-bottom: none; }
+  .zone-num {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #a5b4fc;
+    flex-shrink: 0; font-family: 'JetBrains Mono', monospace;
+    margin-top: 1px;
+  }
+  .zone-info { flex: 1; }
+  .zone-name { font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+  .zone-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .zone-size { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--subtle); margin-top: 3px; }
+
+  /* ── BRIEF FORM ── */
+  .brief-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .brief-item {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+  }
+  .brief-item-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+  .brief-item-field {
+    font-size: 12px; color: var(--subtle);
+    border-bottom: 1px dashed var(--border2);
+    padding-bottom: 4px;
+    font-style: italic;
+  }
+
+  /* ── INSIGHT / WARN / INFO ── */
+  .insight-box {
+    margin-top: 10px;
+    background: rgba(99,102,241,0.05); border: 1px solid rgba(99,102,241,0.2);
+    border-left: 3px solid var(--indigo);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 12px; color: #a5b4fc; line-height: 1.6;
+  }
+  .insight-box strong { color: #c7d2fe; }
+  .warn-box {
+    margin-top: 10px;
+    background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.2);
+    border-left: 3px solid var(--amber);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 12px; color: #fbbf24; line-height: 1.6;
+  }
+  .warn-box strong { color: #fde68a; }
+  .client-box {
+    margin-top: 10px;
+    background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.2);
+    border-left: 3px solid var(--amber);
+    border-radius: 8px; padding: 14px 16px;
+    font-size: 12px; line-height: 1.6;
+  }
+  .client-box-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #fbbf24; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ── FLUXOGRAMA ── */
+  .flowchart-wrapper {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px 24px; overflow-x: auto;
+  }
+
+  /* ── OBSERVAÇÕES ── */
+  .obs-list { display: flex; flex-direction: column; gap: 12px; }
+  .obs-item {
+    display: flex; gap: 14px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .obs-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .obs-icon.warn   { background: rgba(245,158,11,0.12); }
+  .obs-icon.info   { background: rgba(99,102,241,0.1); }
+  .obs-icon.danger { background: rgba(239,68,68,0.12); }
+  .obs-icon.tip    { background: rgba(34,197,94,0.1); }
+  .obs-body h4 { font-size: 13px; font-weight: 600; margin-bottom: 3px; color: #fff; }
+  .obs-body p  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  footer {
+    position: relative; z-index: 1;
+    max-width: 960px; margin: 0 auto; padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--muted); flex-wrap: wrap; gap: 8px;
+  }
+  footer strong { color: var(--text); }
+
+  @media (max-width: 640px) {
+    nav, .header-inner, .main, footer { padding-left: 20px; padding-right: 20px; }
+    .brief-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">Rz</div>
+    <div class="nav-name">RTZ Marketplace <span>/ Docs</span></div>
+  </div>
+  <a class="nav-back" href="index.html">← Central de POPs</a>
+</nav>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="doc-badge"><span>RTZ Marketplace</span> &nbsp;/&nbsp; POP-007</div>
+    <h1>Estruturação da<br><em>Decoração da Loja</em></h1>
+    <p class="header-sub">Procedimento Operacional Padrão · Identidade Visual, Banners, Vitrine e Aprovação do Cliente</p>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Código</span>
+        <span class="meta-value" style="font-family:'JetBrains Mono',monospace">POP-007</span>
+      </div>
+      <div class="meta-item"><span class="meta-label">Versão</span><span class="meta-value">1.0</span></div>
+      <div class="meta-item"><span class="meta-label">Criado em</span><span class="meta-value">Mai 2025</span></div>
+      <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value status">Ativo</span></div>
+      <div class="meta-item">
+        <span class="meta-label">Depende de</span>
+        <span class="meta-value" style="font-family:'JetBrains Mono',monospace;color:#a5b4fc;">POP-001 · POP-002</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- 01 OBJETIVO -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">01</div>
+      <span class="section-title">Objetivo</span>
+    </div>
+    <div class="card">
+      <p class="objective-text">
+        Transformar o perfil da loja em cada marketplace em uma <strong>vitrine profissional e atrativa</strong> — como um site próprio dentro da plataforma — exibindo a identidade visual da marca, a história da loja, os produtos em destaque, as promoções da semana e banners que convertam visitantes em compradores. Todo o processo passa por <strong>aprovação do cliente</strong> antes da publicação.
+      </p>
+    </div>
+  </section>
+
+  <!-- 02 RESPONSÁVEL -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">02</div>
+      <span class="section-title">Responsável</span>
+    </div>
+    <div class="card">
+      <div class="responsible-card">
+        <div class="avatar">S</div>
+        <div class="responsible-info">
+          <h3>Sócio / Gestor</h3>
+          <p>Responsável pela criação, configuração e publicação da decoração da loja</p>
+          <div class="responsible-tags">
+            <span class="tag">Brief com cliente</span>
+            <span class="tag">Identidade visual</span>
+            <span class="tag">Criação de banners</span>
+            <span class="tag">Configuração da vitrine</span>
+            <span class="tag client">Aprovação · cliente</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 PASSO A PASSO -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">03</div>
+      <span class="section-title">Passo a Passo</span>
+    </div>
+    <div class="card">
+      <div class="steps-list">
+
+        <!-- PASSO 1 — BRIEF COM CLIENTE -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num client">1</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-brief">📋 Brief</div>
+            <div class="step-title">Coletar as referências e preferências do cliente</div>
+            <div class="step-desc">Antes de criar qualquer elemento visual, entender como o cliente quer que a loja dele seja vista. Esse é o ponto onde a opinião do cliente é fundamental — a decoração da loja é a cara do negócio dele.</div>
+            <div class="client-box">
+              <div class="client-box-title">👤 Perguntas para o cliente</div>
+              <div class="brief-grid">
+                <div class="brief-item">
+                  <div class="brief-item-label">Cores da marca</div>
+                  <div class="brief-item-field">Quais cores representam sua marca?</div>
+                </div>
+                <div class="brief-item">
+                  <div class="brief-item-label">Logo / marca</div>
+                  <div class="brief-item-field">Tem logo? Envie em alta resolução</div>
+                </div>
+                <div class="brief-item">
+                  <div class="brief-item-label">Tom da loja</div>
+                  <div class="brief-item-field">Sofisticada, descolada, familiar, profissional?</div>
+                </div>
+                <div class="brief-item">
+                  <div class="brief-item-label">Referências visuais</div>
+                  <div class="brief-item-field">Tem alguma loja que admira? Envie prints</div>
+                </div>
+                <div class="brief-item">
+                  <div class="brief-item-label">História da loja</div>
+                  <div class="brief-item-field">Quando foi fundada e qual a missão?</div>
+                </div>
+                <div class="brief-item">
+                  <div class="brief-item-label">Produtos em destaque</div>
+                  <div class="brief-item-field">Quais quer destacar na vitrine principal?</div>
+                </div>
+              </div>
+            </div>
+            <div class="insight-box">
+              💡 <strong>Regra da RTZ:</strong> nenhum elemento da decoração é publicado sem que o cliente tenha visto e aprovado. A aprovação pode ser por WhatsApp — enviar print ou prévia antes de aplicar.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 2 — IDENTIDADE VISUAL -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">2</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-identity">🎨 Identidade</div>
+            <div class="step-title">Configurar a identidade visual da loja</div>
+            <div class="step-desc">Com as referências do cliente em mãos, configurar os elementos base da identidade da loja em cada marketplace: logo, foto de capa, nome da loja e paleta de cores.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot">A</div>
+                <div>Fazer upload do logo do cliente como foto de perfil da loja (formato quadrado, alta resolução)</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">B</div>
+                <div>Criar ou configurar a foto de capa / banner principal seguindo as cores e o tom da marca</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">C</div>
+                <div>Preencher o nome de exibição da loja e a descrição curta visível no perfil</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">D</div>
+                <div>Verificar se as dimensões estão corretas para cada plataforma antes de publicar</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 3 — ESTRUTURA DA LOJA -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">3</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-store">🏪 Vitrine</div>
+            <div class="step-title">Estruturar as seções e zonas da loja</div>
+            <div class="step-desc">Cada marketplace permite organizar a página da loja em seções distintas — como blocos de um site. Abaixo o mapa de zonas recomendadas para uma loja bem estruturada:</div>
+
+            <div class="store-mockup">
+              <div class="mockup-bar">
+                <div class="mockup-dot" style="background:#ef4444;"></div>
+                <div class="mockup-dot" style="background:#f59e0b;"></div>
+                <div class="mockup-dot" style="background:#22c55e;"></div>
+                <span class="mockup-label">Página da loja — estrutura recomendada</span>
+              </div>
+              <div class="mockup-body">
+                <div class="zone">
+                  <div class="zone-num">1</div>
+                  <div class="zone-info">
+                    <div class="zone-name">Banner principal (hero)</div>
+                    <div class="zone-desc">Primeiro elemento visível. Deve comunicar imediatamente o que a loja vende e chamar atenção com uma oferta ou diferencial forte.</div>
+                    <div class="zone-size">Shopee: 1200×400px · Mercado Livre: 1200×300px · verificar por plataforma</div>
+                  </div>
+                </div>
+                <div class="zone">
+                  <div class="zone-num">2</div>
+                  <div class="zone-info">
+                    <div class="zone-name">Vitrine de produtos em destaque</div>
+                    <div class="zone-desc">Produtos âncora e mais vendidos exibidos logo abaixo do banner. Define a primeira impressão dos produtos da loja.</div>
+                    <div class="zone-size">Selecionar de 4 a 8 produtos estratégicos</div>
+                  </div>
+                </div>
+                <div class="zone">
+                  <div class="zone-num">3</div>
+                  <div class="zone-info">
+                    <div class="zone-name">Banner de promoções da semana</div>
+                    <div class="zone-desc">Banner secundário destacando as ofertas ativas: cupons, Oferta Relâmpago ou promoções especiais. Atualizado semanalmente.</div>
+                    <div class="zone-size">Mesmo formato do banner principal</div>
+                  </div>
+                </div>
+                <div class="zone">
+                  <div class="zone-num">4</div>
+                  <div class="zone-info">
+                    <div class="zone-name">Categorias / coleções</div>
+                    <div class="zone-desc">Organização dos produtos por categoria ou coleção para facilitar a navegação do comprador e aumentar o tempo de permanência na loja.</div>
+                    <div class="zone-size">Ícones ou banners de categoria em grade</div>
+                  </div>
+                </div>
+                <div class="zone">
+                  <div class="zone-num">5</div>
+                  <div class="zone-info">
+                    <div class="zone-name">História e diferenciais da loja</div>
+                    <div class="zone-desc">Seção sobre a marca: quando foi fundada, missão, diferenciais e por que o comprador deve confiar na loja. Gera credibilidade e conexão emocional.</div>
+                    <div class="zone-size">Texto + imagem de apoio</div>
+                  </div>
+                </div>
+                <div class="zone">
+                  <div class="zone-num">6</div>
+                  <div class="zone-info">
+                    <div class="zone-name">Banners de benefícios</div>
+                    <div class="zone-desc">Ícones ou banners comunicando diferenciais operacionais: entrega rápida, produto nacional, garantia, embalagem cuidadosa etc.</div>
+                    <div class="zone-size">Faixa horizontal ou grade de ícones</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 4 — BANNERS -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">4</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-banner">🖼️ Banners</div>
+            <div class="step-title">Criar os banners da loja</div>
+            <div class="step-desc">Com a estrutura definida, criar os banners de acordo com o briefing do cliente e as dimensões exigidas por cada marketplace. Os banners são o principal elemento visual da loja — devem ser profissionais e alinhados à identidade da marca.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot pink">A</div>
+                <div>Criar o banner principal (hero) com identidade visual da marca, produto destaque e chamada principal</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot pink">B</div>
+                <div>Criar o banner de promoções da semana com as ofertas ativas (cupom, desconto, Oferta Relâmpago)</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot pink">C</div>
+                <div>Criar banners de categoria (se a plataforma suportar) com imagens atrativas dos produtos de cada segmento</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot pink">D</div>
+                <div>Criar faixa ou grid de benefícios comunicando diferenciais da loja (entrega, qualidade, garantia)</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot pink">E</div>
+                <div>Exportar todos os banners nas dimensões corretas por plataforma antes de enviar para aprovação</div>
+              </div>
+            </div>
+            <div class="warn-box">
+              ⚠️ <strong>Atenção:</strong> banners com texto pequeno demais ou imagens poluídas convertem mal em mobile, onde a maioria dos acessos acontece. Priorizar textos grandes, poucas informações por banner e imagens limpas.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 5 — APROVAÇÃO DO CLIENTE -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num client">5</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-review">✅ Aprovação</div>
+            <div class="step-title">Enviar prévia para aprovação do cliente</div>
+            <div class="step-desc">Antes de aplicar qualquer elemento na loja, enviar as prévias ao cliente via WhatsApp. Colher o feedback e aplicar ajustes solicitados. Somente após aprovação explícita do cliente a decoração é publicada.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot purple">A</div>
+                <div>Enviar prints ou arquivos dos banners criados via WhatsApp para o cliente revisar</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot purple">B</div>
+                <div>Aguardar feedback: aprovado, ajuste solicitado ou reprovado com nova direção</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot purple">C</div>
+                <div>Aplicar os ajustes solicitados e reenviar para uma segunda rodada de aprovação se necessário</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot purple">D</div>
+                <div>Registrar a aprovação do cliente (mensagem de WhatsApp serve como confirmação)</div>
+              </div>
+            </div>
+            <div class="insight-box">
+              💡 <strong>Dica:</strong> enviar sempre mais de uma opção de banner ou cor quando houver dúvida sobre a preferência do cliente. Dar duas opções claras acelera a decisão e evita rodadas longas de revisão.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 6 — APLICAR NA LOJA -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">6</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-store">🚀 Publicação</div>
+            <div class="step-title">Aplicar a decoração aprovada na loja de cada marketplace</div>
+            <div class="step-desc">Com a aprovação do cliente confirmada, publicar todos os elementos na loja de cada plataforma. Verificar como a loja está sendo exibida em mobile e desktop após a publicação.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot">A</div>
+                <div>Acessar o painel de decoração/personalização da loja em cada marketplace</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">B</div>
+                <div>Fazer upload dos banners aprovados nas respectivas seções e ajustar o posicionamento</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">C</div>
+                <div>Configurar a vitrine de produtos em destaque selecionando os produtos âncora definidos no POP-002</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">D</div>
+                <div>Preencher a seção de história/sobre a loja com o texto baseado no brief do cliente</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">E</div>
+                <div>Visualizar a loja em mobile e desktop — corrigir qualquer elemento cortado ou mal posicionado</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 7 — MANUTENÇÃO DOS BANNERS -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">7</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-promo">🔄 Manutenção</div>
+            <div class="step-title">Atualizar o banner de promoções semanalmente</div>
+            <div class="step-desc">A decoração da loja não é estática. O banner de promoções deve ser atualizado toda semana refletindo as ofertas, cupons e campanhas ativas — mantendo a loja sempre com conteúdo fresco e relevante para o visitante.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot amber">A</div>
+                <div>Todo início de semana verificar quais promoções estão ativas e criar ou atualizar o banner de promoções</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot amber">B</div>
+                <div>Em datas comemorativas (Black Friday, Dia das Mães, Natal), substituir o banner principal por uma arte temática com antecedência de pelo menos 7 dias</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot amber">C</div>
+                <div>Atualizar os produtos em destaque da vitrine quando houver mudança de estratégia ou sazonalidade</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 8 — CONCLUSÃO -->
+        <div class="step">
+          <div class="step-left"><div class="step-num done">8</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-output">✔️ Conclusão</div>
+            <div class="step-title">Confirmar publicação e comunicar o cliente</div>
+            <div class="step-desc">Enviar ao cliente o link da loja em cada marketplace para que ele possa ver o resultado final. Informar que a decoração será atualizada semanalmente. O processo avança para o POP-008 (Transmissão de Chat) e POP-009 (Impulsionamento e Performance).</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 FLUXOGRAMA -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">04</div>
+      <span class="section-title">Fluxograma</span>
+    </div>
+    <div class="flowchart-wrapper">
+      <svg width="100%" viewBox="0 0 860 540" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Fluxograma de Decoração da Loja</title>
+        <desc>Sequência: brief com cliente, identidade visual, estrutura da loja, criação de banners, aprovação do cliente, publicação e manutenção semanal.</desc>
+        <defs>
+          <marker id="arr-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- INÍCIO -->
+        <rect x="290" y="16" width="240" height="44" rx="22" fill="#1c1828" stroke="#6366f1" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#a5b4fc" text-anchor="middle" dominant-baseline="central" x="410" y="38">Conta ativa — POP-001 ok</text>
+
+        <line x1="410" y1="60" x2="410" y2="88" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr-indigo)"/>
+
+        <!-- 1 BRIEF -->
+        <rect x="265" y="88" width="290" height="56" rx="10" fill="#1a1508" stroke="#f59e0b" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="410" y="108">📋 Brief com o cliente</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="128">Cores · logo · tom · história · referências</text>
+
+        <line x1="410" y1="144" x2="410" y2="172" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr-indigo)"/>
+
+        <!-- 2 IDENTIDADE -->
+        <rect x="265" y="172" width="290" height="56" rx="10" fill="#1c1828" stroke="#6366f1" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#a5b4fc" text-anchor="middle" dominant-baseline="central" x="410" y="192">🎨 Configurar identidade visual</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="212">Logo · capa · nome · cores da marca</text>
+
+        <line x1="410" y1="228" x2="410" y2="256" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr-indigo)"/>
+
+        <!-- 3 + 4 LADO A LADO -->
+        <line x1="410" y1="256" x2="410" y2="270" stroke="#6366f1" stroke-width="1.5"/>
+        <line x1="185" y1="270" x2="635" y2="270" stroke="#6366f1" stroke-width="1.5"/>
+        <line x1="185" y1="270" x2="185" y2="284" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr-indigo)"/>
+        <line x1="635" y1="270" x2="635" y2="284" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr-indigo)"/>
+
+        <rect x="65" y="284" width="240" height="56" rx="10" fill="#1c1828" stroke="#6366f1" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#a5b4fc" text-anchor="middle" dominant-baseline="central" x="185" y="304">🏪 Estruturar seções da loja</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="185" y="322">Hero · vitrine · categorias · história</text>
+
+        <rect x="515" y="284" width="240" height="56" rx="10" fill="#1c1020" stroke="#ec4899" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#f9a8d4" text-anchor="middle" dominant-baseline="central" x="635" y="304">🖼️ Criar banners</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="635" y="322">Principal · promoções · categorias</text>
+
+        <!-- CONVERGÊNCIA -->
+        <line x1="185" y1="340" x2="185" y2="368" stroke="#323858" stroke-width="1.5"/>
+        <line x1="635" y1="340" x2="635" y2="368" stroke="#323858" stroke-width="1.5"/>
+        <line x1="185" y1="368" x2="635" y2="368" stroke="#323858" stroke-width="1.5"/>
+        <line x1="410" y1="368" x2="410" y2="382" stroke="#323858" stroke-width="1.5"/>
+        <line x1="410" y1="382" x2="410" y2="394" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+
+        <!-- 5 APROVAÇÃO -->
+        <polygon points="410,394 560,434 410,474 260,434" fill="#1a1508" stroke="#f59e0b" stroke-width="1.5"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="410" y="428">Cliente aprovou?</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="446">Via WhatsApp</text>
+
+        <!-- NÃO → loop de ajuste -->
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="700" fill="#f87171" x="566" y="430">NÃO</text>
+        <line x1="560" y1="434" x2="700" y2="434" stroke="#ef4444" stroke-width="1.5"/>
+        <line x1="700" y1="434" x2="700" y2="312" stroke="#ef4444" stroke-width="1.5"/>
+        <line x1="700" y1="312" x2="757" y2="312" stroke="#ef4444" stroke-width="1.5" marker-end="url(#arr-red)"/>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" x="736" y="360">Ajustar</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" x="736" y="374">e reenviar</text>
+
+        <!-- SIM -->
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="700" fill="#4ade80" x="354" y="488">SIM</text>
+        <line x1="410" y1="474" x2="410" y2="494" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-green)"/>
+
+        <!-- 6 PUBLICAR -->
+        <rect x="270" y="494" width="280" height="34" rx="10" fill="#0d1a0f" stroke="#22c55e" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#4ade80" text-anchor="middle" dominant-baseline="central" x="410" y="511">✔️ Publicar e atualizar semanalmente</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 05 OBSERVAÇÕES -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">05</div>
+      <span class="section-title">Observações e Exceções</span>
+    </div>
+    <div class="obs-list">
+      <div class="obs-item">
+        <div class="obs-icon warn">⚠️</div>
+        <div class="obs-body">
+          <h4>Cliente sem logo ou identidade visual definida</h4>
+          <p>Se o cliente não tiver logo, orientar sobre a importância de ter uma identidade visual antes de estruturar a loja. Oferecer uma solução simples como alternativa — logotipo com o nome da marca em tipografia profissional — enquanto a identidade completa não está definida.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon warn">⚠️</div>
+        <div class="obs-body">
+          <h4>Dimensões diferentes entre plataformas</h4>
+          <p>Cada marketplace tem dimensões específicas de banner que mudam com frequência. Sempre verificar as medidas atuais no painel de cada plataforma antes de criar — nunca reutilizar o mesmo arquivo de outra plataforma sem redimensionar.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon info">ℹ️</div>
+        <div class="obs-body">
+          <h4>Cliente demora para aprovar</h4>
+          <p>Definir um prazo claro para resposta (ex: até 48h). Se o cliente não responder no prazo, retomar o contato. Não publicar nenhum material sem aprovação explícita, mas também não deixar o processo parado indefinidamente.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon danger">🚫</div>
+        <div class="obs-body">
+          <h4>Nunca usar imagens de terceiros sem licença</h4>
+          <p>Banners com imagens de internet sem licença podem gerar notificações de direitos autorais nos marketplaces e até suspensão da loja. Usar apenas imagens do próprio cliente, banco de imagens licenciadas ou criações próprias.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon tip">💡</div>
+        <div class="obs-body">
+          <h4>Loja bem decorada melhora a conversão geral</h4>
+          <p>Uma loja visualmente profissional aumenta a confiança do comprador e melhora a taxa de conversão de todos os anúncios — não só dos produtos em destaque. Vale o investimento de tempo na estruturação inicial e na manutenção semanal dos banners.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span><strong>RTZ Marketplace</strong> · Central de Documentação Interna</span>
+  <span>POP-007 · Versão 1.0 · Mai 2025</span>
+</footer>
+
+</body>
+</html>

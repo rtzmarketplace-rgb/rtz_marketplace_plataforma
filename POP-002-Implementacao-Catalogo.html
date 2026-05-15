@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP-002 — Implementação do Catálogo | RTZ Marketplace</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:      #0a0c10;
+    --bg2:     #0f1117;
+    --card:    #13161e;
+    --card2:   #181c27;
+    --border:  #1f2435;
+    --border2: #2a3050;
+    --accent:  #4f6ef7;
+    --purple:  #7c3aed;
+    --green:   #22c55e;
+    --amber:   #f59e0b;
+    --red:     #ef4444;
+    --teal:    #14b8a6;
+    --text:    #e2e6f3;
+    --muted:   #6b738f;
+    --subtle:  #323858;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(79,110,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,110,247,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,12,16,0.88);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+  .nav-logo {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #4f6ef7, #7c3aed);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fff;
+    font-family: 'JetBrains Mono', monospace; letter-spacing: -1px;
+  }
+  .nav-name { font-size: 14px; font-weight: 600; }
+  .nav-name span { color: var(--muted); font-weight: 400; }
+  .nav-back {
+    font-size: 12px; color: var(--muted);
+    text-decoration: none; display: flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border2); border-radius: 8px; padding: 5px 12px;
+    transition: all 0.2s;
+  }
+  .nav-back:hover { background: var(--card2); color: var(--text); }
+
+  /* ── HEADER ── */
+  .header {
+    position: relative; z-index: 1;
+    background: linear-gradient(160deg, #0d0f14 0%, #141720 60%, #1a1f35 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .header::before {
+    content: ''; position: absolute;
+    top: -100px; right: -60px;
+    width: 380px; height: 380px;
+    background: radial-gradient(circle, rgba(124,58,237,0.13) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner {
+    max-width: 960px; margin: 0 auto;
+    padding: 48px 40px 40px; position: relative;
+  }
+  .doc-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.28);
+    border-radius: 6px; padding: 4px 12px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    color: #c4b5fd; text-transform: uppercase; margin-bottom: 20px;
+  }
+  .doc-badge span { opacity: 0.55; }
+  .header h1 {
+    font-size: 32px; font-weight: 700;
+    line-height: 1.2; margin-bottom: 10px; letter-spacing: -0.02em;
+  }
+  .header h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #a78bfa, #7c3aed);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .header-sub { font-size: 14px; color: var(--muted); font-weight: 300; }
+  .header-meta {
+    display: flex; flex-wrap: wrap; gap: 24px;
+    margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border);
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 3px; }
+  .meta-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .meta-value { font-size: 13px; font-weight: 500; }
+  .meta-value.status { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+  .meta-value.status::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* ── MAIN ── */
+  .main { max-width: 960px; margin: 0 auto; padding: 40px 40px 80px; position: relative; z-index: 1; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 32px; }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .section-number {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #c4b5fd;
+    font-family: 'JetBrains Mono', monospace; flex-shrink: 0;
+  }
+  .section-title { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+  /* ── CARD ── */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+
+  /* ── OBJETIVO ── */
+  .objective-text { font-size: 15px; color: var(--text); line-height: 1.75; font-weight: 300; }
+  .objective-text strong { font-weight: 600; color: #fff; }
+
+  /* ── RESPONSÁVEL ── */
+  .responsible-card { display: flex; align-items: center; gap: 20px; }
+  .avatar {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(135deg, #7c3aed, #4f6ef7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; flex-shrink: 0;
+  }
+  .responsible-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .responsible-info p { font-size: 13px; color: var(--muted); }
+  .responsible-tags { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 6px;
+    background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.25); color: #c4b5fd;
+  }
+
+  /* ── STEPS ── */
+  .steps-list { display: flex; flex-direction: column; }
+  .step { display: grid; grid-template-columns: 48px 1fr; position: relative; }
+  .step:not(:last-child) .step-line {
+    position: absolute; left: 23px; top: 48px; bottom: -1px;
+    width: 2px; background: var(--border);
+  }
+  .step-left { display: flex; flex-direction: column; align-items: center; padding-top: 14px; }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--card2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace; color: var(--muted);
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .step-num.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .step-num.decision { background: rgba(245,158,11,0.15); border-color: var(--amber); color: var(--amber); }
+  .step-num.insight { background: rgba(20,184,166,0.15); border-color: var(--teal); color: var(--teal); }
+  .step-content { padding: 10px 0 24px 16px; }
+  .step-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #fff; }
+  .step-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .step-badge {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+  }
+  .badge-action  { background: rgba(124,58,237,0.12); color: #c4b5fd; border: 1px solid rgba(124,58,237,0.25); }
+  .badge-research{ background: rgba(20,184,166,0.1);  color: #5eead4; border: 1px solid rgba(20,184,166,0.25); }
+  .badge-analysis{ background: rgba(79,110,247,0.12); color: #8ba4ff; border: 1px solid rgba(79,110,247,0.25); }
+  .badge-output  { background: rgba(34,197,94,0.1);   color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+  .badge-client  { background: rgba(245,158,11,0.1);  color: #fbbf24; border: 1px solid rgba(245,158,11,0.25); }
+
+  .sub-steps { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .sub-step {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 12px; color: var(--muted);
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .sub-step-dot {
+    width: 18px; height: 18px; border-radius: 5px;
+    background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #c4b5fd;
+    flex-shrink: 0; font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── INSIGHT BOX ── */
+  .insight-box {
+    margin-top: 10px;
+    background: rgba(20,184,166,0.05);
+    border: 1px solid rgba(20,184,166,0.2);
+    border-left: 3px solid var(--teal);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 12px; color: #5eead4; line-height: 1.6;
+  }
+  .insight-box strong { color: #99f6e4; }
+
+  /* ── FLUXOGRAMA ── */
+  .flowchart-wrapper {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px 24px; overflow-x: auto;
+  }
+
+  /* ── OBSERVAÇÕES ── */
+  .obs-list { display: flex; flex-direction: column; gap: 12px; }
+  .obs-item {
+    display: flex; gap: 14px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .obs-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .obs-icon.warn   { background: rgba(245,158,11,0.12); }
+  .obs-icon.info   { background: rgba(79,110,247,0.12); }
+  .obs-icon.danger { background: rgba(239,68,68,0.12); }
+  .obs-icon.tip    { background: rgba(34,197,94,0.1); }
+  .obs-body h4 { font-size: 13px; font-weight: 600; margin-bottom: 3px; color: #fff; }
+  .obs-body p  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ════════════════════════════════════
+     ANEXO — FORMULÁRIO DO CLIENTE
+  ════════════════════════════════════ */
+  .anexo-header {
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(135deg, rgba(124,58,237,0.12), rgba(79,110,247,0.08));
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 12px; padding: 20px 24px; margin-bottom: 20px;
+  }
+  .anexo-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.35);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .anexo-header h3 { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+  .anexo-header p  { font-size: 12px; color: var(--muted); }
+
+  /* instrução de uso */
+  .form-instruction {
+    background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.2);
+    border-left: 3px solid var(--amber);
+    border-radius: 8px; padding: 12px 16px; margin-bottom: 24px;
+    font-size: 12px; color: #fbbf24; line-height: 1.6;
+  }
+  .form-instruction strong { color: #fde68a; }
+
+  /* form fields */
+  .form-section { margin-bottom: 28px; }
+  .form-section-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .form-section-title span {
+    background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.25);
+    border-radius: 5px; padding: 2px 8px;
+    font-family: 'JetBrains Mono', monospace; color: #c4b5fd; font-size: 10px;
+  }
+
+  .form-row { display: grid; gap: 12px; margin-bottom: 12px; }
+  .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+  .form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .form-field { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+  .form-label .required { color: var(--red); margin-left: 2px; }
+  .form-input, .form-select, .form-textarea {
+    font-family: 'Sora', sans-serif;
+    font-size: 13px; color: var(--text);
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 9px 12px;
+    outline: none; transition: border-color 0.2s;
+    width: 100%;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: rgba(124,58,237,0.5);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.08);
+  }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--subtle); }
+  .form-select { appearance: none; cursor: pointer; }
+  .form-textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .form-hint { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  /* tabela de produtos */
+  .product-table-wrapper { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: var(--card2); padding: 10px 12px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--muted);
+    text-align: left; white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(124,58,237,0.03); }
+  tbody td { padding: 0; }
+  tbody td input {
+    font-family: 'Sora', sans-serif;
+    font-size: 12px; color: var(--text);
+    background: transparent; border: none;
+    padding: 10px 12px; width: 100%; outline: none;
+  }
+  tbody td input:focus { background: rgba(124,58,237,0.06); }
+  tbody td input::placeholder { color: var(--subtle); }
+  .td-num { width: 36px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); padding: 10px 8px; }
+
+  .add-row-btn {
+    font-family: 'Sora', sans-serif;
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 10px; padding: 8px 14px;
+    font-size: 12px; font-weight: 500; color: #c4b5fd;
+    background: rgba(124,58,237,0.08); border: 1px dashed rgba(124,58,237,0.3);
+    border-radius: 8px; cursor: pointer; transition: all 0.2s;
+    width: 100%;
+  }
+  .add-row-btn:hover { background: rgba(124,58,237,0.14); }
+
+  /* radio group */
+  .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .radio-opt {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--muted);
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 7px 14px; cursor: pointer;
+    transition: all 0.2s; user-select: none;
+  }
+  .radio-opt input { display: none; }
+  .radio-opt:has(input:checked) {
+    background: rgba(124,58,237,0.1);
+    border-color: rgba(124,58,237,0.4);
+    color: #c4b5fd;
+  }
+  .radio-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 1.5px solid var(--muted); flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .radio-opt:has(input:checked) .radio-dot {
+    background: var(--purple); border-color: var(--purple);
+  }
+
+  /* form submit */
+  .form-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-primary {
+    font-family: 'Sora', sans-serif;
+    font-size: 13px; font-weight: 600;
+    padding: 10px 24px; border-radius: 10px;
+    background: linear-gradient(135deg, #7c3aed, #4f6ef7);
+    color: #fff; border: none; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-secondary {
+    font-family: 'Sora', sans-serif;
+    font-size: 13px; font-weight: 500;
+    padding: 10px 24px; border-radius: 10px;
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--border2); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: var(--card2); color: var(--text); }
+
+  .toast {
+    display: none; align-items: center; gap: 10px;
+    background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; color: #4ade80; margin-top: 16px;
+  }
+  .toast.show { display: flex; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    max-width: 960px; margin: 0 auto; padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--muted); flex-wrap: wrap; gap: 8px;
+  }
+  footer strong { color: var(--text); }
+
+  .divider { height: 1px; background: var(--border); margin: 8px 0 24px; }
+
+  /* Linha separadora de seção grande */
+  .section-sep {
+    border: none; border-top: 2px dashed var(--border2);
+    margin: 40px 0; opacity: 0.6;
+  }
+
+  @media (max-width: 640px) {
+    nav, .header-inner, .main, footer { padding-left: 20px; padding-right: 20px; }
+    .form-row.cols-2, .form-row.cols-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">Rz</div>
+    <div class="nav-name">RTZ Marketplace <span>/ Docs</span></div>
+  </div>
+  <a class="nav-back" href="index.html">← Central de POPs</a>
+</nav>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="doc-badge"><span>RTZ Marketplace</span> &nbsp;/&nbsp; POP-002</div>
+    <h1>Implementação do <em>Catálogo</em></h1>
+    <p class="header-sub">Procedimento Operacional Padrão · Análise, Estratégia e Posicionamento de Produtos</p>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Código</span>
+        <span class="meta-value" style="font-family:'JetBrains Mono',monospace">POP-002</span>
+      </div>
+      <div class="meta-item"><span class="meta-label">Versão</span><span class="meta-value">1.0</span></div>
+      <div class="meta-item"><span class="meta-label">Criado em</span><span class="meta-value">Mai 2025</span></div>
+      <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value status">Ativo</span></div>
+      <div class="meta-item"><span class="meta-label">Depende de</span><span class="meta-value" style="font-family:'JetBrains Mono',monospace;color:#c4b5fd;">POP-001</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- 01 OBJETIVO -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">01</div>
+      <span class="section-title">Objetivo</span>
+    </div>
+    <div class="card">
+      <p class="objective-text">
+        Padronizar o processo de <strong>recebimento, análise e implementação do catálogo de produtos</strong> do cliente nos marketplaces, garantindo que cada produto seja posicionado com a <strong>estratégia certa</strong> — desde a pesquisa de mercado até a definição de como a loja será trabalhada — para maximizar a <strong>visibilidade nas páginas de busca</strong> e o potencial de vendas.
+      </p>
+    </div>
+  </section>
+
+  <!-- 02 RESPONSÁVEL -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">02</div>
+      <span class="section-title">Responsável</span>
+    </div>
+    <div class="card">
+      <div class="responsible-card">
+        <div class="avatar">S</div>
+        <div class="responsible-info">
+          <h3>Sócio / Gestor</h3>
+          <p>Responsável direto pela execução deste processo</p>
+          <div class="responsible-tags">
+            <span class="tag">Análise de mercado</span>
+            <span class="tag">Estratégia</span>
+            <span class="tag">Posicionamento</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 PASSO A PASSO -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">03</div>
+      <span class="section-title">Passo a Passo</span>
+    </div>
+    <div class="card">
+      <div class="steps-list">
+
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">1</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-client">📋 Cliente</div>
+            <div class="step-title">Solicitar preenchimento do formulário de catálogo</div>
+            <div class="step-desc">Enviar o <strong style="color:#fff">Formulário de Catálogo (Anexo A)</strong> para o cliente via WhatsApp. Orientar que ele preencha a lista completa de produtos com custos, preço de venda ou lucro esperado antes de qualquer análise.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">2</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-action">✅ Validação</div>
+            <div class="step-title">Receber e validar o catálogo preenchido</div>
+            <div class="step-desc">Conferir se todas as informações obrigatórias foram enviadas: nome do produto, custo, preço de venda (ou margem esperada) e categoria. Solicitar complementação se necessário antes de prosseguir.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num" style="background:#dc2626;border-color:#dc2626;color:#fff;">!</div></div>
+          <div class="step-content">
+            <div class="step-badge" style="background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.3);">🚨 Obrigatório</div>
+            <div class="step-title">Solicitar fotos e descrição de cada produto</div>
+            <div class="step-desc">Antes de qualquer análise ou pesquisa, verificar se o cliente forneceu os ativos visuais e textuais de cada produto. <strong style="color:#fff">Sem esses itens nenhum produto avança no processo.</strong></div>
+            <div style="margin-top:12px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-left:3px solid #ef4444;border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#f87171;margin-bottom:8px;">📸 Fotos — mínimo 6 por produto</div>
+                <div class="sub-steps" style="margin-top:0;">
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">1</div><div>Foto principal — fundo branco ou neutro, produto centralizado</div></div>
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">2</div><div>Foto lateral ou ângulo diferente do produto</div></div>
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">3</div><div>Foto de detalhe — textura, material, costura, etiqueta etc.</div></div>
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">4</div><div>Foto em uso ou contexto — pessoa usando, ambiente decorado etc.</div></div>
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">5</div><div>Foto com medidas ou escala — régua, embalagem ou tamanho comparativo</div></div>
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">6</div><div>Criativo valorizando detalhes da peça — composição com elementos visuais que destacam o produto</div></div>
+                </div>
+                <div style="margin-top:8px;font-size:11px;color:var(--muted);">Resolução obrigatória: <strong style="color:var(--text)">1200 × 1200 px</strong>. Fotos escuras, borradas ou com marca d'água são rejeitadas pelos marketplaces.</div>
+              </div>
+              <div style="border-top:1px solid rgba(239,68,68,0.15);padding-top:12px;">
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#f87171;margin-bottom:8px;">📝 Descrição — obrigatória para cada produto</div>
+                <div class="sub-steps" style="margin-top:0;">
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">A</div><div><strong style="color:var(--text)">O que é o produto</strong> — nome completo, modelo e finalidade</div></div>
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">B</div><div><strong style="color:var(--text)">Especificações técnicas</strong> — material, dimensões, peso, cor, voltagem etc.</div></div>
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">C</div><div><strong style="color:var(--text)">Benefícios e diferenciais</strong> — por que comprar este e não o do concorrente</div></div>
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">D</div><div><strong style="color:var(--text)">Modo de uso ou cuidados</strong> — instruções relevantes para o comprador</div></div>
+                  <div class="sub-step"><div class="sub-step-dot" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.3);color:#f87171;">E</div><div><strong style="color:var(--text)">Variações disponíveis</strong> — tamanhos, cores, kits, se aplicável</div></div>
+                </div>
+                <div style="margin-top:8px;font-size:11px;color:var(--muted);">O cliente pode escrever de forma simples — a RTZ adapta e otimiza o texto para SEO antes de publicar.</div>
+              </div>
+            </div>
+            <div class="insight-box" style="margin-top:10px;">
+              ⚠️ <strong>Atenção:</strong> produto sem o mínimo de 6 fotos ou sem descrição pode comprometer a qualidade do anúncio e o desempenho nas buscas. Registrar quais produtos estão pendentes e orientar o cliente antes de continuar.
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num insight">3</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-research">🔍 Pesquisa</div>
+            <div class="step-title">Fazer pesquisa de mercado baseada nos produtos do cliente</div>
+            <div class="step-desc">Analisar os produtos do cliente dentro dos marketplaces: concorrência, faixa de preço praticada, volume de vendas estimado, avaliações e posicionamento dos líderes de cada categoria.</div>
+            <div class="sub-steps">
+              <div class="sub-step"><div class="sub-step-dot">A</div><div>Buscar os produtos do cliente nas plataformas e mapear os principais concorrentes</div></div>
+              <div class="sub-step"><div class="sub-step-dot">B</div><div>Analisar faixa de preço praticada no mercado e comparar com os custos do cliente</div></div>
+              <div class="sub-step"><div class="sub-step-dot">C</div><div>Identificar palavras-chave mais usadas nas buscas para esses produtos</div></div>
+              <div class="sub-step"><div class="sub-step-dot">D</div><div>Avaliar avaliações, perguntas frequentes e pontos fracos dos concorrentes</div></div>
+            </div>
+            <div class="insight-box">
+              💡 <strong>Insight:</strong> os pontos fracos dos concorrentes (avaliações negativas, fotos ruins, descrições fracas) são oportunidades diretas de diferenciação para o cliente.
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">4</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-analysis">📊 Análise</div>
+            <div class="step-title">Analisar o catálogo completo e definir como trabalhar a loja</div>
+            <div class="step-desc">Com o catálogo e a pesquisa em mãos, analisar quais produtos têm maior potencial, quais precisam de ajuste de preço e como a loja deve ser estruturada para gerar o melhor resultado.</div>
+            <div class="sub-steps">
+              <div class="sub-step"><div class="sub-step-dot">A</div><div>Classificar os produtos por potencial: <strong style="color:#fff">âncora</strong> (mais competitivos), <strong style="color:#fff">volume</strong> (giro rápido) e <strong style="color:#fff">complementar</strong></div></div>
+              <div class="sub-step"><div class="sub-step-dot">B</div><div>Identificar produtos com margem inviável para o marketplace e alertar o cliente</div></div>
+              <div class="sub-step"><div class="sub-step-dot">C</div><div>Definir quais produtos serão destaque na loja e quais serão secundários</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">5</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-analysis">🎯 Estratégia</div>
+            <div class="step-title">Definir estratégia de posicionamento para cada produto</div>
+            <div class="step-desc">Com base na análise, definir a estratégia de cada produto: tipo de anúncio mais indicado, precificação competitiva, abordagem de SEO e estimativa de posição nas páginas de busca.</div>
+            <div class="insight-box">
+              💡 <strong>Output desta etapa:</strong> ao final, já é possível ter uma noção clara de <strong>em qual posição das páginas de busca o cliente tende a aparecer</strong> e o que pode ser feito para melhorar esse posicionamento.
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-left"><div class="step-num active">6</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-output">✔️ Entrega</div>
+            <div class="step-title">Documentar análise e validar com o cliente</div>
+            <div class="step-desc">Registrar os resultados da análise (produtos âncora, estratégias definidas, alertas de margem) e apresentar ao cliente. Após validação, o processo avança para o POP-003 (ERP) e POP-004 (Cadastro de Anúncios).</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 FLUXOGRAMA -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">04</div>
+      <span class="section-title">Fluxograma</span>
+    </div>
+    <div class="flowchart-wrapper">
+      <svg width="100%" viewBox="0 0 860 480" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Fluxograma de Implementação do Catálogo</title>
+        <desc>Diagrama mostrando o fluxo do processo de catálogo: coleta, pesquisa, análise e estratégia.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- 1: Enviar formulário -->
+        <rect x="290" y="20" width="240" height="50" rx="25" fill="#1c2030" stroke="#7c3aed" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#c4b5fd" text-anchor="middle" dominant-baseline="central" x="410" y="45">📋 Enviar formulário ao cliente</text>
+
+        <line x1="410" y1="70" x2="410" y2="100" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- 2: Validar catálogo -->
+        <rect x="280" y="100" width="260" height="50" rx="10" fill="#1c2030" stroke="#7c3aed" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#e2e6f3" text-anchor="middle" dominant-baseline="central" x="410" y="118">✅ Receber e validar catálogo</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="138">Conferir dados completos e legíveis</text>
+
+        <!-- Decisão: catálogo ok? -->
+        <line x1="410" y1="150" x2="410" y2="178" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+        <polygon points="410,178 530,218 410,258 290,218" fill="#1c2030" stroke="#f59e0b" stroke-width="1.5"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="410" y="218">Catálogo completo?</text>
+
+        <!-- Não: solicitar complemento -->
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="600" fill="#f87171" x="538" y="214">NÃO</text>
+        <line x1="530" y1="218" x2="680" y2="218" stroke="#ef4444" stroke-width="1.5"/>
+        <line x1="680" y1="218" x2="680" y2="138" stroke="#ef4444" stroke-width="1.5"/>
+        <line x1="680" y1="138" x2="542" y2="138" stroke="#ef4444" stroke-width="1.5" marker-end="url(#arr-red)"/>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" x="720" y="180">Solicitar</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" x="720" y="194">complemento</text>
+
+        <!-- Sim: pesquisa -->
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="600" fill="#4ade80" x="358" y="270">SIM</text>
+        <line x1="410" y1="258" x2="410" y2="288" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-green)"/>
+
+        <!-- 3: Pesquisa de mercado -->
+        <rect x="270" y="288" width="280" height="50" rx="10" fill="#0d1a14" stroke="#14b8a6" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#5eead4" text-anchor="middle" dominant-baseline="central" x="410" y="306">🔍 Pesquisa de mercado</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="324">Concorrentes · preços · palavras-chave</text>
+
+        <line x1="410" y1="338" x2="410" y2="368" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- 4: Análise + estratégia (lado a lado) -->
+        <rect x="100" y="368" width="220" height="50" rx="10" fill="#1c1030" stroke="#7c3aed" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#c4b5fd" text-anchor="middle" dominant-baseline="central" x="210" y="386">📊 Análise do catálogo</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="210" y="404">Âncora · volume · margem</text>
+
+        <rect x="500" y="368" width="220" height="50" rx="10" fill="#1c1030" stroke="#7c3aed" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#c4b5fd" text-anchor="middle" dominant-baseline="central" x="610" y="386">🎯 Definição de estratégia</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="610" y="404">SEO · posicionamento · tipo anúncio</text>
+
+        <!-- Setas para os dois boxes -->
+        <path d="M410 368 L410 358 L210 358 L210 368" fill="none" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+        <path d="M410 368 L410 358 L610 358 L610 368" fill="none" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Convergência final -->
+        <line x1="210" y1="418" x2="210" y2="448" stroke="#6b738f" stroke-width="1.5"/>
+        <line x1="610" y1="418" x2="610" y2="448" stroke="#6b738f" stroke-width="1.5"/>
+        <line x1="210" y1="448" x2="610" y2="448" stroke="#6b738f" stroke-width="1.5"/>
+        <line x1="410" y1="448" x2="410" y2="460" stroke="#6b738f" stroke-width="1.5" marker-end="url(#arr-green)"/>
+
+        <rect x="280" y="460" width="260" height="14" rx="7" fill="#0d1a0f" stroke="#22c55e" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="600" fill="#4ade80" text-anchor="middle" dominant-baseline="central" x="410" y="467">✔️ Validar com cliente → POP-003</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 05 OBSERVAÇÕES -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">05</div>
+      <span class="section-title">Observações e Exceções</span>
+    </div>
+    <div class="obs-list">
+      <div class="obs-item">
+        <div class="obs-icon warn">⚠️</div>
+        <div class="obs-body">
+          <h4>Produto com margem inviável para marketplace</h4>
+          <p>Marketplaces cobram comissões que variam de 10% a 20% por venda. Se o produto do cliente tiver margem inferior a esse valor, alertar imediatamente e não incluir no catálogo sem ajuste de preço ou aprovação do cliente.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon info">ℹ️</div>
+        <div class="obs-body">
+          <h4>Cliente com catálogo muito extenso</h4>
+          <p>Se o cliente tiver mais de 50 produtos, priorizar a análise pelos produtos com maior potencial de venda e margem. Não é necessário lançar tudo de uma vez — uma entrada estratégica funciona melhor do que um catálogo massivo sem curadoria.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon danger">🚫</div>
+        <div class="obs-body">
+          <h4>Produtos sem fotos ou descrição mínima</h4>
+          <p>Nenhum produto deve avançar para o cadastro (POP-004) sem pelo menos uma foto de qualidade e uma descrição básica. Informar o cliente sobre esse requisito já na etapa de coleta do formulário.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon tip">💡</div>
+        <div class="obs-body">
+          <h4>Mercado saturado</h4>
+          <p>Caso a pesquisa indique saturação alta para os produtos do cliente, registrar os dados e apresentar alternativas: nicho mais específico, diferencial por embalagem/serviço, ou estratégia de preço agressiva inicial para ganhar reputação.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEPARADOR VISUAL -->
+  <hr class="section-sep">
+
+  <!-- ANEXO A: FORMULÁRIO DO CLIENTE -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number" style="background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.3);color:#fbbf24;">A</div>
+      <span class="section-title">Anexo A — Formulário de Catálogo do Cliente</span>
+    </div>
+
+    <div class="anexo-header">
+      <div class="anexo-icon">📋</div>
+      <div>
+        <h3>Formulário de Catálogo de Produtos</h3>
+        <p>Preencha todas as informações abaixo e devolva para a RTZ Marketplace. Quanto mais completo, melhor será o resultado da sua loja.</p>
+      </div>
+    </div>
+
+    <div class="form-instruction">
+      <strong>Como usar este formulário:</strong> preencha os campos e clique em "Gerar Resumo" para copiar os dados formatados e enviar via WhatsApp. Campos marcados com <span style="color:#f87171;">*</span> são obrigatórios.
+    </div>
+
+    <!-- DADOS DA EMPRESA -->
+    <div class="form-section">
+      <div class="form-section-title"><span>01</span> Dados da empresa</div>
+      <div class="form-row cols-2">
+        <div class="form-field">
+          <label class="form-label">Nome da empresa <span class="required">*</span></label>
+          <input class="form-input" id="f-empresa" type="text" placeholder="Ex: Distribuidora Silva Ltda">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Segmento principal <span class="required">*</span></label>
+          <select class="form-select" id="f-segmento">
+            <option value="">Selecione...</option>
+            <option>Moda e Vestuário</option>
+            <option>Eletrônicos e Tecnologia</option>
+            <option>Casa e Decoração</option>
+            <option>Beleza e Saúde</option>
+            <option>Alimentos e Bebidas</option>
+            <option>Esportes e Lazer</option>
+            <option>Ferramentas e Construção</option>
+            <option>Brinquedos e Jogos</option>
+            <option>Pet Shop</option>
+            <option>Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-field">
+          <label class="form-label">Marketplaces de interesse <span class="required">*</span></label>
+          <input class="form-input" id="f-mktps" type="text" placeholder="Ex: Shopee, Mercado Livre, Shein...">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Já vende online atualmente?</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="vende-online" value="nao"><div class="radio-dot"></div>Não</label>
+            <label class="radio-opt"><input type="radio" name="vende-online" value="sim-mktp"><div class="radio-dot"></div>Sim, em marketplace</label>
+            <label class="radio-opt"><input type="radio" name="vende-online" value="sim-loja"><div class="radio-dot"></div>Sim, loja própria</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LISTA DE PRODUTOS -->
+    <div class="form-section">
+      <div class="form-section-title"><span>02</span> Lista de produtos</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Preencha um produto por linha. Adicione quantas linhas precisar.</p>
+      <div class="product-table-wrapper">
+        <table id="product-table">
+          <thead>
+            <tr>
+              <th style="width:36px;">#</th>
+              <th style="min-width:200px;">Nome do produto *</th>
+              <th style="min-width:130px;">Categoria</th>
+              <th style="min-width:100px;">Custo unitário (R$) *</th>
+              <th style="min-width:120px;">Preço de venda (R$)</th>
+              <th style="min-width:110px;">Lucro esperado (%)</th>
+              <th style="min-width:80px;">Estoque atual</th>
+              <th style="min-width:140px;">Observação</th>
+            </tr>
+          </thead>
+          <tbody id="product-body">
+            <tr>
+              <td class="td-num">1</td>
+              <td><input type="text" placeholder="Nome do produto"></td>
+              <td><input type="text" placeholder="Ex: Camiseta"></td>
+              <td><input type="number" placeholder="0,00" min="0" step="0.01"></td>
+              <td><input type="number" placeholder="0,00" min="0" step="0.01"></td>
+              <td><input type="number" placeholder="Ex: 30" min="0" max="100"></td>
+              <td><input type="number" placeholder="Qtd" min="0"></td>
+              <td><input type="text" placeholder="Variações, cores..."></td>
+            </tr>
+            <tr>
+              <td class="td-num">2</td>
+              <td><input type="text" placeholder="Nome do produto"></td>
+              <td><input type="text" placeholder="Ex: Calça"></td>
+              <td><input type="number" placeholder="0,00" min="0" step="0.01"></td>
+              <td><input type="number" placeholder="0,00" min="0" step="0.01"></td>
+              <td><input type="number" placeholder="Ex: 30" min="0" max="100"></td>
+              <td><input type="number" placeholder="Qtd" min="0"></td>
+              <td><input type="text" placeholder="Variações, cores..."></td>
+            </tr>
+            <tr>
+              <td class="td-num">3</td>
+              <td><input type="text" placeholder="Nome do produto"></td>
+              <td><input type="text" placeholder="Ex: Acessório"></td>
+              <td><input type="number" placeholder="0,00" min="0" step="0.01"></td>
+              <td><input type="number" placeholder="0,00" min="0" step="0.01"></td>
+              <td><input type="number" placeholder="Ex: 30" min="0" max="100"></td>
+              <td><input type="number" placeholder="Qtd" min="0"></td>
+              <td><input type="text" placeholder="Variações, cores..."></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addRow()">＋ Adicionar produto</button>
+    </div>
+
+    <!-- ESTRATÉGIA E EXPECTATIVAS -->
+    <div class="form-section">
+      <div class="form-section-title"><span>03</span> Expectativas e estratégia</div>
+      <div class="form-row cols-2">
+        <div class="form-field">
+          <label class="form-label">Meta de faturamento mensal (R$)</label>
+          <input class="form-input" id="f-meta" type="number" placeholder="Ex: 10000" min="0">
+          <span class="form-hint">Estimativa inicial, pode ser ajustada</span>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Prazo desejado para o primeiro anúncio ao ar</label>
+          <select class="form-select" id="f-prazo">
+            <option value="">Selecione...</option>
+            <option>O mais rápido possível</option>
+            <option>Até 1 semana</option>
+            <option>Até 15 dias</option>
+            <option>Até 30 dias</option>
+            <option>Sem pressa</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label">Produtos destaque (quais você quer priorizar?)</label>
+          <textarea class="form-textarea" id="f-destaques" placeholder="Ex: Quero priorizar a camiseta X e a calça Y, pois tenho mais estoque e margem melhor nesses produtos..."></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label">Diferencial competitivo (o que te destaca da concorrência?)</label>
+          <textarea class="form-textarea" id="f-diferencial" placeholder="Ex: Produto nacional com entrega rápida, embalagem premium, produto exclusivo, preço abaixo do mercado..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFORMAÇÕES LOGÍSTICAS -->
+    <div class="form-section">
+      <div class="form-section-title"><span>04</span> Logística e operação</div>
+      <div class="form-row cols-3">
+        <div class="form-field">
+          <label class="form-label">Estado de origem dos produtos <span class="required">*</span></label>
+          <input class="form-input" id="f-estado" type="text" placeholder="Ex: RS, SP, MG...">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Quem separa e embala os pedidos?</label>
+          <select class="form-select" id="f-logistica">
+            <option value="">Selecione...</option>
+            <option>O próprio cliente</option>
+            <option>Funcionário dedicado</option>
+            <option>Fulfilment / terceiro</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Tempo de preparo médio por pedido</label>
+          <select class="form-select" id="f-preparo">
+            <option value="">Selecione...</option>
+            <option>Mesmo dia</option>
+            <option>1 dia útil</option>
+            <option>2 dias úteis</option>
+            <option>3+ dias úteis</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- AÇÕES -->
+    <div class="form-actions">
+      <button class="btn-primary" onclick="gerarResumo()">📋 Gerar Resumo para WhatsApp</button>
+      <button class="btn-secondary" onclick="limparForm()">Limpar formulário</button>
+    </div>
+    <div class="toast" id="toast">✅ Resumo copiado! Cole no WhatsApp para enviar à RTZ Marketplace.</div>
+  </section>
+
+</main>
+
+<footer>
+  <span><strong>RTZ Marketplace</strong> · Central de Documentação Interna</span>
+  <span>POP-002 · Versão 1.0 · Mai 2025</span>
+</footer>
+
+<script>
+  let rowCount = 3;
+
+  function addRow() {
+    rowCount++;
+    const tbody = document.getElementById('product-body');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="td-num">${rowCount}</td>
+      <td><input type="text" placeholder="Nome do produto"></td>
+      <td><input type="text" placeholder="Categoria"></td>
+      <td><input type="number" placeholder="0,00" min="0" step="0.01"></td>
+      <td><input type="number" placeholder="0,00" min="0" step="0.01"></td>
+      <td><input type="number" placeholder="Ex: 30" min="0" max="100"></td>
+      <td><input type="number" placeholder="Qtd" min="0"></td>
+      <td><input type="text" placeholder="Variações, cores..."></td>
+    `;
+    tbody.appendChild(tr);
+    tr.querySelector('input').focus();
+  }
+
+  function gerarResumo() {
+    const empresa    = document.getElementById('f-empresa').value || '(não informado)';
+    const segmento   = document.getElementById('f-segmento').value || '(não informado)';
+    const mktps      = document.getElementById('f-mktps').value || '(não informado)';
+    const meta       = document.getElementById('f-meta').value ? 'R$ ' + Number(document.getElementById('f-meta').value).toLocaleString('pt-BR') : '(não informado)';
+    const prazo      = document.getElementById('f-prazo').value || '(não informado)';
+    const destaques  = document.getElementById('f-destaques').value || '(não informado)';
+    const diferencial= document.getElementById('f-diferencial').value || '(não informado)';
+    const estado     = document.getElementById('f-estado').value || '(não informado)';
+    const logistica  = document.getElementById('f-logistica').value || '(não informado)';
+    const preparo    = document.getElementById('f-preparo').value || '(não informado)';
+
+    const radioVenda = document.querySelector('input[name="vende-online"]:checked');
+    const vendeOnline = radioVenda ? radioVenda.value : '(não informado)';
+
+    const rows = document.querySelectorAll('#product-body tr');
+    let produtosTexto = '';
+    rows.forEach((tr, i) => {
+      const inputs = tr.querySelectorAll('input');
+      const nome  = inputs[0].value;
+      if (!nome) return;
+      const cat   = inputs[1].value || '-';
+      const custo = inputs[2].value ? 'R$ ' + Number(inputs[2].value).toFixed(2) : '-';
+      const venda = inputs[3].value ? 'R$ ' + Number(inputs[3].value).toFixed(2) : '-';
+      const lucro = inputs[4].value ? inputs[4].value + '%' : '-';
+      const estq  = inputs[5].value || '-';
+      const obs   = inputs[6].value || '-';
+      produtosTexto += `\n  ${i+1}. ${nome} | ${cat} | Custo: ${custo} | Venda: ${venda} | Lucro: ${lucro} | Estoque: ${estq} | Obs: ${obs}`;
+    });
+    if (!produtosTexto) produtosTexto = '\n  (nenhum produto preenchido)';
+
+    const texto = `📋 *FORMULÁRIO DE CATÁLOGO — RTZ MARKETPLACE*
+
+🏢 *Empresa:* ${empresa}
+🗂️ *Segmento:* ${segmento}
+🛍️ *Marketplaces:* ${mktps}
+💻 *Vende online hoje:* ${vendeOnline}
+
+📦 *PRODUTOS:*${produtosTexto}
+
+🎯 *Meta mensal:* ${meta}
+⏱️ *Prazo desejado:* ${prazo}
+⭐ *Produtos destaque:* ${destaques}
+💡 *Diferencial:* ${diferencial}
+
+🚚 *Estado origem:* ${estado}
+📦 *Quem embala:* ${logistica}
+⏰ *Preparo por pedido:* ${preparo}`;
+
+    navigator.clipboard.writeText(texto).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    });
+  }
+
+  function limparForm() {
+    if (!confirm('Tem certeza que quer limpar todos os campos?')) return;
+    document.querySelectorAll('.form-input, .form-select, .form-textarea').forEach(el => el.value = '');
+    document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+    const tbody = document.getElementById('product-body');
+    const rows = tbody.querySelectorAll('tr');
+    rows.forEach(tr => tr.querySelectorAll('input').forEach(i => i.value = ''));
+  }
+</script>
+</body>
+</html>

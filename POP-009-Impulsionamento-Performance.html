@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POP-009 — Impulsionamento e Performance | RTZ Marketplace</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:      #0a0c10;
+    --bg2:     #0f1117;
+    --card:    #13161e;
+    --card2:   #181c27;
+    --border:  #1f2435;
+    --border2: #2a3050;
+    --blue:    #4f6ef7;
+    --cyan:    #06b6d4;
+    --green:   #22c55e;
+    --amber:   #f59e0b;
+    --red:     #ef4444;
+    --purple:  #7c3aed;
+    --text:    #e2e6f3;
+    --muted:   #6b738f;
+    --subtle:  #323858;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(6,182,212,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(6,182,212,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,12,16,0.88); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+  .nav-logo {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #06b6d4, #4f6ef7);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fff;
+    font-family: 'JetBrains Mono', monospace; letter-spacing: -1px;
+  }
+  .nav-name { font-size: 14px; font-weight: 600; }
+  .nav-name span { color: var(--muted); font-weight: 400; }
+  .nav-back {
+    font-size: 12px; color: var(--muted);
+    text-decoration: none; display: flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border2); border-radius: 8px; padding: 5px 12px;
+    transition: all 0.2s;
+  }
+  .nav-back:hover { background: var(--card2); color: var(--text); }
+
+  /* ── HEADER ── */
+  .header {
+    position: relative; z-index: 1;
+    background: linear-gradient(160deg, #060d10 0%, #0a141a 60%, #0c1820 100%);
+    border-bottom: 1px solid var(--border); overflow: hidden;
+  }
+  .header::before {
+    content: ''; position: absolute; top: -80px; right: -80px;
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(6,182,212,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header::after {
+    content: ''; position: absolute; bottom: -60px; left: 20%;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(79,110,247,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner { max-width: 960px; margin: 0 auto; padding: 48px 40px 40px; position: relative; }
+  .doc-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.22);
+    border-radius: 6px; padding: 4px 12px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    color: #67e8f9; text-transform: uppercase; margin-bottom: 20px;
+  }
+  .doc-badge span { opacity: 0.55; }
+  .header h1 { font-size: 32px; font-weight: 700; line-height: 1.2; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .header h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #67e8f9, #06b6d4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .header-sub { font-size: 14px; color: var(--muted); font-weight: 300; }
+  .header-meta {
+    display: flex; flex-wrap: wrap; gap: 24px;
+    margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border);
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 3px; }
+  .meta-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; }
+  .meta-value { font-size: 13px; font-weight: 500; }
+  .meta-value.status { display: inline-flex; align-items: center; gap: 6px; color: var(--green); }
+  .meta-value.status::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+  /* ── MAIN ── */
+  .main { max-width: 960px; margin: 0 auto; padding: 40px 40px 80px; position: relative; z-index: 1; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 32px; }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .section-number {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #67e8f9;
+    font-family: 'JetBrains Mono', monospace; flex-shrink: 0;
+  }
+  .section-title { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+
+  /* ── OBJETIVO ── */
+  .objective-text { font-size: 15px; color: var(--text); line-height: 1.75; font-weight: 300; }
+  .objective-text strong { font-weight: 600; color: #fff; }
+
+  /* ── RESPONSÁVEL ── */
+  .responsible-card { display: flex; align-items: center; gap: 20px; }
+  .avatar {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(135deg, #06b6d4, #4f6ef7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; flex-shrink: 0;
+  }
+  .responsible-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .responsible-info p  { font-size: 13px; color: var(--muted); }
+  .responsible-tags { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 6px;
+    background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.2); color: #67e8f9;
+  }
+  .tag.client { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.2); color: #fbbf24; }
+
+  /* ── DIVISÃO RESPONSABILIDADES ── */
+  .resp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .resp-box { border-radius: 10px; padding: 16px; }
+  .resp-box.rtz  { background: rgba(6,182,212,0.05); border: 1px solid rgba(6,182,212,0.2); border-top: 3px solid var(--cyan); }
+  .resp-box.cli  { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.2); border-top: 3px solid var(--amber); }
+  .resp-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .resp-label.cyan  { color: #67e8f9; }
+  .resp-label.amber { color: #fbbf24; }
+  .resp-item { font-size: 12px; color: var(--muted); display: flex; align-items: flex-start; gap: 7px; margin-bottom: 5px; }
+  .resp-item::before { content: '→'; color: var(--subtle); flex-shrink: 0; font-size: 11px; margin-top: 1px; }
+
+  /* ── STEPS ── */
+  .steps-list { display: flex; flex-direction: column; }
+  .step { display: grid; grid-template-columns: 48px 1fr; position: relative; }
+  .step:not(:last-child) .step-line {
+    position: absolute; left: 23px; top: 48px; bottom: -1px;
+    width: 2px; background: var(--border);
+  }
+  .step-left { display: flex; flex-direction: column; align-items: center; padding-top: 14px; }
+  .step-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--card2); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace; color: var(--muted);
+    flex-shrink: 0; position: relative; z-index: 1;
+  }
+  .step-num.active   { background: var(--cyan);   border-color: var(--cyan);   color: #fff; }
+  .step-num.decision { background: rgba(245,158,11,0.15); border-color: var(--amber); color: var(--amber); }
+  .step-num.scale    { background: rgba(79,110,247,0.2);  border-color: var(--blue);  color: #8ba4ff; }
+  .step-num.done     { background: var(--green);  border-color: var(--green);  color: #fff; }
+
+  .step-content { padding: 10px 0 24px 16px; }
+  .step-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: #fff; }
+  .step-desc  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .step-badge {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+  }
+  .badge-organic  { background: rgba(34,197,94,0.1);  color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+  .badge-decision { background: rgba(245,158,11,0.1); color: #fbbf24; border: 1px solid rgba(245,158,11,0.25); }
+  .badge-ads      { background: rgba(6,182,212,0.1);  color: #67e8f9; border: 1px solid rgba(6,182,212,0.25); }
+  .badge-scale    { background: rgba(79,110,247,0.1); color: #8ba4ff; border: 1px solid rgba(79,110,247,0.25); }
+  .badge-monitor  { background: rgba(124,58,237,0.1); color: #c4b5fd; border: 1px solid rgba(124,58,237,0.25); }
+  .badge-output   { background: rgba(34,197,94,0.1);  color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+
+  .sub-steps { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .sub-step {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 12px; color: var(--muted);
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .sub-step-dot {
+    width: 18px; height: 18px; border-radius: 5px;
+    background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.22);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #67e8f9;
+    flex-shrink: 0; font-family: 'JetBrains Mono', monospace;
+  }
+  .sub-step-dot.green  { background: rgba(34,197,94,0.1);  border-color: rgba(34,197,94,0.25);  color: #4ade80; }
+  .sub-step-dot.amber  { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.25); color: #fbbf24; }
+  .sub-step-dot.blue   { background: rgba(79,110,247,0.1); border-color: rgba(79,110,247,0.25); color: #8ba4ff; }
+  .sub-step-dot.purple { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.25); color: #c4b5fd; }
+  .sub-step-dot.red    { background: rgba(239,68,68,0.1);  border-color: rgba(239,68,68,0.25);  color: #f87171; }
+
+  /* ── TIMELINE DOS 20 DIAS ── */
+  .timeline {
+    margin-top: 12px; display: flex; gap: 0;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .timeline-block { flex: 1; padding: 12px 14px; border-right: 1px solid var(--border); }
+  .timeline-block:last-child { border-right: none; }
+  .tl-label { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .tl-period { font-size: 13px; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; }
+  .tl-period.green { color: #4ade80; }
+  .tl-period.cyan  { color: #67e8f9; }
+  .tl-period.blue  { color: #8ba4ff; }
+  .tl-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* ── CAMPANHA CONSERVADORA ── */
+  .camp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .camp-card {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .camp-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .camp-value { font-size: 15px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: #67e8f9; margin-bottom: 4px; }
+  .camp-desc  { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  /* ── ESCALA ── */
+  .scale-steps {
+    display: flex; align-items: center; gap: 0;
+    margin-top: 12px; background: var(--card2);
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .scale-block {
+    flex: 1; padding: 12px 14px; text-align: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .scale-block:last-child { border-right: none; }
+  .scale-num  { font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; }
+  .scale-name { font-size: 11px; font-weight: 600; color: #fff; margin-bottom: 3px; }
+  .scale-desc { font-size: 10px; color: var(--muted); line-height: 1.4; }
+  .scale-arrow {
+    position: absolute; right: -8px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px; color: var(--subtle); z-index: 1;
+  }
+
+  /* ── INSIGHT / WARN / INFO ── */
+  .insight-box {
+    margin-top: 10px;
+    background: rgba(6,182,212,0.05); border: 1px solid rgba(6,182,212,0.2);
+    border-left: 3px solid var(--cyan);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 12px; color: #67e8f9; line-height: 1.6;
+  }
+  .insight-box strong { color: #a5f3fc; }
+  .warn-box {
+    margin-top: 10px;
+    background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.2);
+    border-left: 3px solid var(--amber);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 12px; color: #fbbf24; line-height: 1.6;
+  }
+  .warn-box strong { color: #fde68a; }
+  .green-box {
+    margin-top: 10px;
+    background: rgba(34,197,94,0.05); border: 1px solid rgba(34,197,94,0.2);
+    border-left: 3px solid var(--green);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 12px; color: #4ade80; line-height: 1.6;
+  }
+  .green-box strong { color: #86efac; }
+
+  /* ── FLUXOGRAMA ── */
+  .flowchart-wrapper {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 32px 24px; overflow-x: auto;
+  }
+
+  /* ── OBSERVAÇÕES ── */
+  .obs-list { display: flex; flex-direction: column; gap: 12px; }
+  .obs-item {
+    display: flex; gap: 14px;
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .obs-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .obs-icon.warn   { background: rgba(245,158,11,0.12); }
+  .obs-icon.info   { background: rgba(6,182,212,0.1); }
+  .obs-icon.danger { background: rgba(239,68,68,0.12); }
+  .obs-icon.tip    { background: rgba(34,197,94,0.1); }
+  .obs-body h4 { font-size: 13px; font-weight: 600; margin-bottom: 3px; color: #fff; }
+  .obs-body p  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  footer {
+    position: relative; z-index: 1;
+    max-width: 960px; margin: 0 auto; padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--muted); flex-wrap: wrap; gap: 8px;
+  }
+  footer strong { color: var(--text); }
+
+  /* ── CONCLUSÃO ESPECIAL ── */
+  .final-card {
+    background: linear-gradient(135deg, rgba(6,182,212,0.08), rgba(79,110,247,0.06));
+    border: 1px solid rgba(6,182,212,0.25); border-radius: 12px; padding: 24px;
+    text-align: center;
+  }
+  .final-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px;
+    background: linear-gradient(90deg, #67e8f9, #8ba4ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .final-card p { font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 560px; margin: 0 auto; }
+
+  @media (max-width: 640px) {
+    nav, .header-inner, .main, footer { padding-left: 20px; padding-right: 20px; }
+    .resp-grid, .camp-grid { grid-template-columns: 1fr; }
+    .timeline, .scale-steps { flex-direction: column; }
+    .timeline-block, .scale-block { border-right: none; border-bottom: 1px solid var(--border); }
+    .timeline-block:last-child, .scale-block:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">Rz</div>
+    <div class="nav-name">RTZ Marketplace <span>/ Docs</span></div>
+  </div>
+  <a class="nav-back" href="index.html">← Central de POPs</a>
+</nav>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="doc-badge"><span>RTZ Marketplace</span> &nbsp;/&nbsp; POP-009</div>
+    <h1>Impulsionamento e<br><em>Campanhas de Performance</em></h1>
+    <p class="header-sub">Procedimento Operacional Padrão · Análise Orgânica, Ativação de Ads e Escalonamento de Campanhas</p>
+    <div class="header-meta">
+      <div class="meta-item">
+        <span class="meta-label">Código</span>
+        <span class="meta-value" style="font-family:'JetBrains Mono',monospace">POP-009</span>
+      </div>
+      <div class="meta-item"><span class="meta-label">Versão</span><span class="meta-value">1.0</span></div>
+      <div class="meta-item"><span class="meta-label">Criado em</span><span class="meta-value">Mai 2025</span></div>
+      <div class="meta-item"><span class="meta-label">Status</span><span class="meta-value status">Ativo</span></div>
+      <div class="meta-item">
+        <span class="meta-label">Depende de</span>
+        <span class="meta-value" style="font-family:'JetBrains Mono',monospace;color:#67e8f9;">POP-004 · POP-005 · POP-006</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- 01 OBJETIVO -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">01</div>
+      <span class="section-title">Objetivo</span>
+    </div>
+    <div class="card">
+      <p class="objective-text">
+        Padronizar a análise de desempenho orgânico e a ativação de <strong>campanhas de Ads</strong> nos marketplaces — iniciando de forma conservadora após os primeiros 20 dias de conta, escalando conforme os resultados e a disponibilidade do cliente. A <strong>gestão completa dos Ads é responsabilidade da RTZ</strong>; o cliente apenas realiza a recarga do saldo.
+      </p>
+      <div class="resp-grid">
+        <div class="resp-box rtz">
+          <div class="resp-label cyan">RTZ Marketplace — faz</div>
+          <div class="resp-item">Análise do desempenho orgânico</div>
+          <div class="resp-item">Decisão de quando ativar os Ads</div>
+          <div class="resp-item">Criação e configuração das campanhas</div>
+          <div class="resp-item">Gestão diária dos Ads em todas as plataformas</div>
+          <div class="resp-item">Ajuste de lances, orçamento e segmentação</div>
+          <div class="resp-item">Análise de resultados e relatórios</div>
+          <div class="resp-item">Decisão de escalonamento</div>
+        </div>
+        <div class="resp-box cli">
+          <div class="resp-label amber">Cliente — faz</div>
+          <div class="resp-item">Recarga do saldo de Ads na plataforma</div>
+          <div class="resp-item">Aprovação do orçamento disponível para Ads</div>
+          <div class="resp-item">Comunicar mudanças de margem ou estoque que impactam as campanhas</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 RESPONSÁVEL -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">02</div>
+      <span class="section-title">Responsável</span>
+    </div>
+    <div class="card">
+      <div class="responsible-card">
+        <div class="avatar">S</div>
+        <div class="responsible-info">
+          <h3>Sócio / Gestor</h3>
+          <p>Responsável por toda a gestão de Ads e análise de performance nas plataformas</p>
+          <div class="responsible-tags">
+            <span class="tag">Análise orgânica</span>
+            <span class="tag">Gestão de Ads</span>
+            <span class="tag">Escalonamento de campanhas</span>
+            <span class="tag client">Recarga de saldo · cliente</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 PASSO A PASSO -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">03</div>
+      <span class="section-title">Passo a Passo</span>
+    </div>
+    <div class="card">
+      <div class="steps-list">
+
+        <!-- PASSO 1 — PERÍODO ORGÂNICO -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">1</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-organic">🌱 Orgânico</div>
+            <div class="step-title">Acompanhar o desempenho orgânico nos primeiros 20 dias</div>
+            <div class="step-desc">Toda conta nova precisa de um período inicial para que o algoritmo da plataforma comece a indexar e distribuir os anúncios organicamente. Antes de qualquer Ads, acompanhar de perto os primeiros 20 dias de operação.</div>
+            <div class="timeline">
+              <div class="timeline-block">
+                <div class="tl-label">Dias 1–7</div>
+                <div class="tl-period green">Indexação</div>
+                <div class="tl-desc">Plataforma começa a ranquear os anúncios. Impressões baixas são normais — não entrar em Ads ainda.</div>
+              </div>
+              <div class="timeline-block">
+                <div class="tl-label">Dias 8–15</div>
+                <div class="tl-period cyan">Observação</div>
+                <div class="tl-desc">Acompanhar CTR, visitas e primeiras vendas. Ajustar títulos e preços se necessário.</div>
+              </div>
+              <div class="timeline-block">
+                <div class="tl-label">Dias 16–20</div>
+                <div class="tl-period blue">Avaliação</div>
+                <div class="tl-desc">Analisar se o orgânico está performando. Decidir se Ads é necessário ou se o orgânico se sustenta.</div>
+              </div>
+            </div>
+            <div class="insight-box">
+              💡 <strong>Contexto:</strong> a maioria das lojas hoje em dia precisa de Ads para competir — o orgânico puro é cada vez mais difícil nas categorias saturadas. O período de 20 dias serve para ter dados reais antes de investir, não para adiar indefinidamente.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 2 — DECISÃO -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num decision">2</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-decision">🔀 Decisão</div>
+            <div class="step-title">Avaliar se o orgânico sustenta ou se Ads é necessário</div>
+            <div class="step-desc">Após os 20 dias iniciais, analisar os dados de performance e decidir o caminho:</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot green">A</div>
+                <div><strong style="color:var(--text)">Orgânico performando bem</strong> — vendas consistentes, boas posições nas buscas, CTR acima de 2%: manter foco em SEO e ferramentas de marketing do POP-006. Monitorar mensalmente.</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot amber">B</div>
+                <div><strong style="color:var(--text)">Orgânico fraco ou estagnado</strong> — poucas impressões, CTR baixo, sem vendas recorrentes: ativar campanha de Ads. Seguir para o passo 3.</div>
+              </div>
+            </div>
+            <div class="warn-box">
+              ⚠️ <strong>Antes de ativar Ads:</strong> confirmar com o cliente que há saldo disponível para recarga na plataforma e que ele entende que o investimento é variável — o cliente não paga à RTZ pelo Ads, apenas recarrega o saldo direto na plataforma.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 3 — CAMPANHA CONSERVADORA -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">3</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-ads">⚡ Ativação</div>
+            <div class="step-title">Criar campanha inicial conservadora</div>
+            <div class="step-desc">A primeira campanha sempre começa de forma conservadora — orçamento baixo, segmentação precisa e poucos produtos selecionados. O objetivo é coletar dados e aprender antes de investir mais.</div>
+            <div class="camp-grid">
+              <div class="camp-card">
+                <div class="camp-label">Orçamento diário inicial</div>
+                <div class="camp-value">Baixo</div>
+                <div class="camp-desc">Definido conforme disponibilidade do cliente. Suficiente para gerar dados sem comprometer muito o saldo.</div>
+              </div>
+              <div class="camp-card">
+                <div class="camp-label">Produtos na campanha</div>
+                <div class="camp-value">2–4 produtos</div>
+                <div class="camp-desc">Apenas os produtos âncora com maior margem e potencial. Não impulsionar o catálogo inteiro de início.</div>
+              </div>
+              <div class="camp-card">
+                <div class="camp-label">Tipo de campanha inicial</div>
+                <div class="camp-value">Automática</div>
+                <div class="camp-desc">Deixar o algoritmo da plataforma encontrar o público inicialmente. Migrar para manual quando houver dados suficientes.</div>
+              </div>
+              <div class="camp-card">
+                <div class="camp-label">Período de observação</div>
+                <div class="camp-value">7–14 dias</div>
+                <div class="camp-desc">Não alterar a campanha nos primeiros 7 dias — aguardar dados suficientes antes de qualquer ajuste.</div>
+              </div>
+            </div>
+            <div class="sub-steps" style="margin-top:12px;">
+              <div class="sub-step">
+                <div class="sub-step-dot">A</div>
+                <div>Acessar o painel de Ads da plataforma e criar a campanha com os parâmetros conservadores acima</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">B</div>
+                <div>Selecionar os produtos âncora definidos no POP-002 como os primeiros a serem impulsionados</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">C</div>
+                <div>Configurar as palavras-chave levantadas no POP-005 como base da segmentação da campanha</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">D</div>
+                <div>Orientar o cliente a realizar a recarga do saldo na plataforma antes de ativar</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 4 — ANÁLISE DOS RESULTADOS -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">4</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-monitor">📊 Análise</div>
+            <div class="step-title">Analisar os resultados da campanha inicial</div>
+            <div class="step-desc">Após o período de observação, analisar os principais indicadores para decidir os próximos passos: escalar, ajustar ou manter.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot purple">A</div>
+                <div><strong style="color:var(--text)">ROAS</strong> (Retorno sobre o gasto em Ads) — meta mínima de 3x para considerar a campanha saudável</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot purple">B</div>
+                <div><strong style="color:var(--text)">CTR</strong> (Taxa de clique) — abaixo de 1% indica problema de título ou criativo; acima de 3% é excelente</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot purple">C</div>
+                <div><strong style="color:var(--text)">CPC</strong> (Custo por clique) — acompanhar se o custo está compatível com a margem do produto</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot purple">D</div>
+                <div><strong style="color:var(--text)">Taxa de conversão</strong> — número de compras dividido pelo número de visitas geradas pelo Ads</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot purple">E</div>
+                <div>Identificar quais produtos e palavras-chave geraram mais retorno e quais estão consumindo saldo sem resultado</div>
+              </div>
+            </div>
+            <div class="insight-box">
+              💡 <strong>Regra da RTZ:</strong> pausar palavras-chave com mais de 10 cliques e zero conversão. Realocar o orçamento para os termos que estão convertendo.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 5 — ESCALONAMENTO -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num scale">5</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-scale">🚀 Escalonamento</div>
+            <div class="step-title">Escalar a campanha conforme disponibilidade do cliente</div>
+            <div class="step-desc">Se os resultados forem positivos, escalar gradualmente — aumentar orçamento, adicionar mais produtos e refinar a segmentação. O ritmo de escalonamento sempre respeita a disponibilidade de saldo do cliente.</div>
+            <div class="scale-steps">
+              <div class="scale-block">
+                <div class="scale-num" style="color:#4ade80;">01</div>
+                <div class="scale-name">Campanha inicial</div>
+                <div class="scale-desc">Conservadora · 2–4 produtos · automática · dados base</div>
+              </div>
+              <div class="scale-block">
+                <div class="scale-num" style="color:#67e8f9;">02</div>
+                <div class="scale-name">Otimização</div>
+                <div class="scale-desc">Pausar termos ruins · reforçar os bons · ajustar lances</div>
+              </div>
+              <div class="scale-block">
+                <div class="scale-num" style="color:#8ba4ff;">03</div>
+                <div class="scale-name">Expansão</div>
+                <div class="scale-desc">Mais produtos · aumentar orçamento · campanha manual</div>
+              </div>
+              <div class="scale-block">
+                <div class="scale-num" style="color:#c4b5fd;">04</div>
+                <div class="scale-name">Performance</div>
+                <div class="scale-desc">Múltiplas campanhas · segmentação avançada · ROAS otimizado</div>
+              </div>
+            </div>
+            <div class="green-box">
+              ✅ <strong>Condição para escalar:</strong> ROAS acima de 3x por pelo menos 7 dias consecutivos + confirmação do cliente de que há saldo disponível para aumentar o investimento.
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 6 — GESTÃO CONTÍNUA -->
+        <div class="step">
+          <div class="step-line"></div>
+          <div class="step-left"><div class="step-num active">6</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-monitor">🔄 Gestão contínua</div>
+            <div class="step-title">Manter gestão diária dos Ads em todas as plataformas</div>
+            <div class="step-desc">Os Ads não são configurados e esquecidos. A RTZ faz a gestão ativa de todas as campanhas do cliente em todas as plataformas — ajustando lances, pausando termos, adicionando negativações e otimizando continuamente.</div>
+            <div class="sub-steps">
+              <div class="sub-step">
+                <div class="sub-step-dot">A</div>
+                <div><strong style="color:var(--text)">Diariamente:</strong> verificar gasto x resultado, pausar palavras-chave ruins e confirmar saldo disponível</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">B</div>
+                <div><strong style="color:var(--text)">Semanalmente:</strong> análise completa de ROAS, CTR e conversão por produto e palavra-chave</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">C</div>
+                <div><strong style="color:var(--text)">Mensalmente:</strong> relatório de performance para o cliente e decisão sobre ajuste de estratégia ou orçamento</div>
+              </div>
+              <div class="sub-step">
+                <div class="sub-step-dot">D</div>
+                <div>Alertar o cliente com antecedência quando o saldo estiver baixo para evitar interrupção das campanhas</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 7 — CONCLUSÃO -->
+        <div class="step">
+          <div class="step-left"><div class="step-num done">7</div></div>
+          <div class="step-content">
+            <div class="step-badge badge-output">✔️ Operação contínua</div>
+            <div class="step-title">Ciclo de gestão permanente</div>
+            <div class="step-desc">O POP-009 não tem um fim definido — é um processo contínuo de análise, ajuste e escalonamento. A operação da loja está completa com todos os POPs ativos, e o foco passa a ser crescimento consistente e otimização permanente dos resultados.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 FLUXOGRAMA -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">04</div>
+      <span class="section-title">Fluxograma</span>
+    </div>
+    <div class="flowchart-wrapper">
+      <svg width="100%" viewBox="0 0 860 560" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Fluxograma de Impulsionamento e Campanhas de Performance</title>
+        <desc>Fluxo de 20 dias orgânico, decisão de Ads, campanha conservadora, análise, escalonamento e gestão contínua.</desc>
+        <defs>
+          <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#06b6d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#4f6ef7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#323858" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+
+        <!-- INÍCIO -->
+        <rect x="285" y="16" width="250" height="44" rx="22" fill="#0c1a1f" stroke="#06b6d4" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#67e8f9" text-anchor="middle" dominant-baseline="central" x="410" y="38">Loja no ar — anúncios publicados</text>
+
+        <line x1="410" y1="60" x2="410" y2="88" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#arr-cyan)"/>
+
+        <!-- 20 DIAS ORGÂNICO -->
+        <rect x="265" y="88" width="290" height="56" rx="10" fill="#0d1a0f" stroke="#22c55e" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#4ade80" text-anchor="middle" dominant-baseline="central" x="410" y="108">🌱 Acompanhar 20 dias orgânico</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="128">Indexação · observação · avaliação de dados</text>
+
+        <line x1="410" y1="144" x2="410" y2="172" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#arr-cyan)"/>
+
+        <!-- DECISÃO ORGÂNICO OK? -->
+        <polygon points="410,172 560,216 410,260 260,216" fill="#1a1508" stroke="#f59e0b" stroke-width="1.5"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="410" y="210">Orgânico performando?</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="228">CTR · vendas · posição</text>
+
+        <!-- SIM → manter orgânico -->
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="700" fill="#4ade80" x="168" y="210">SIM</text>
+        <line x1="260" y1="216" x2="150" y2="216" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-green)"/>
+        <rect x="40" y="194" width="110" height="44" rx="8" fill="#0d1a0f" stroke="#22c55e" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="600" fill="#4ade80" text-anchor="middle" dominant-baseline="central" x="95" y="216">Manter SEO</text>
+
+        <!-- NÃO → ativar Ads -->
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="700" fill="#f87171" x="568" y="210">NÃO</text>
+        <line x1="560" y1="216" x2="660" y2="216" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+        <rect x="660" y="194" width="160" height="44" rx="8" fill="#1a1508" stroke="#f59e0b" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central" x="740" y="212">⚡ Ativar Ads</text>
+        <text font-family="Sora,sans-serif" font-size="9" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="740" y="228">Campanha conservadora</text>
+
+        <!-- ambos convergem -->
+        <line x1="95" y1="238" x2="95" y2="290" stroke="#323858" stroke-width="1.5"/>
+        <line x1="740" y1="238" x2="740" y2="290" stroke="#323858" stroke-width="1.5"/>
+        <line x1="95" y1="290" x2="740" y2="290" stroke="#323858" stroke-width="1.5"/>
+        <line x1="410" y1="290" x2="410" y2="304" stroke="#323858" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+
+        <!-- ANALISAR RESULTADOS -->
+        <rect x="265" y="304" width="290" height="56" rx="10" fill="#0c0e1a" stroke="#4f6ef7" stroke-width="1"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#8ba4ff" text-anchor="middle" dominant-baseline="central" x="410" y="324">📊 Analisar ROAS · CTR · CPC</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="344">Pausar termos ruins · reforçar os bons</text>
+
+        <line x1="410" y1="360" x2="410" y2="388" stroke="#06b6d4" stroke-width="1.5" marker-end="url(#arr-cyan)"/>
+
+        <!-- DECISÃO ROAS OK? -->
+        <polygon points="410,388 540,422 410,456 280,422" fill="#0c1a1f" stroke="#06b6d4" stroke-width="1.5"/>
+        <text font-family="Sora,sans-serif" font-size="11" font-weight="600" fill="#67e8f9" text-anchor="middle" dominant-baseline="central" x="410" y="422">ROAS acima de 3x?</text>
+
+        <!-- NÃO → ajustar -->
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="700" fill="#f87171" x="550" y="418">NÃO</text>
+        <line x1="540" y1="422" x2="700" y2="422" stroke="#f59e0b" stroke-width="1.5"/>
+        <line x1="700" y1="422" x2="700" y2="332" stroke="#f59e0b" stroke-width="1.5"/>
+        <line x1="700" y1="332" x2="557" y2="332" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" x="750" y="378">Ajustar</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" x="750" y="392">campanha</text>
+
+        <!-- SIM → escalar -->
+        <text font-family="Sora,sans-serif" font-size="10" font-weight="700" fill="#4ade80" x="340" y="468">SIM</text>
+        <line x1="410" y1="456" x2="410" y2="474" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr-green)"/>
+
+        <!-- ESCALAR -->
+        <rect x="265" y="474" width="290" height="56" rx="10" fill="#0c1a1f" stroke="#06b6d4" stroke-width="1.5"/>
+        <text font-family="Sora,sans-serif" font-size="12" font-weight="600" fill="#67e8f9" text-anchor="middle" dominant-baseline="central" x="410" y="494">🚀 Escalar campanha</text>
+        <text font-family="Sora,sans-serif" font-size="10" fill="#6b738f" text-anchor="middle" dominant-baseline="central" x="410" y="514">+ produtos · + orçamento · conforme cliente</text>
+
+        <!-- loop de gestão contínua -->
+        <line x1="265" y1="502" x2="120" y2="502" stroke="#323858" stroke-width="1.5"/>
+        <line x1="120" y1="502" x2="120" y2="332" stroke="#323858" stroke-width="1.5"/>
+        <line x1="120" y1="332" x2="265" y2="332" stroke="#323858" stroke-width="1.5" marker-end="url(#arr-muted)"/>
+        <text font-family="Sora,sans-serif" font-size="9" fill="#6b738f" text-anchor="middle" x="68" y="420">Gestão</text>
+        <text font-family="Sora,sans-serif" font-size="9" fill="#6b738f" text-anchor="middle" x="68" y="432">contínua</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 05 OBSERVAÇÕES -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-number">05</div>
+      <span class="section-title">Observações e Exceções</span>
+    </div>
+    <div class="obs-list">
+      <div class="obs-item">
+        <div class="obs-icon warn">⚠️</div>
+        <div class="obs-body">
+          <h4>Saldo de Ads zerado sem aviso</h4>
+          <p>Quando o saldo acaba, as campanhas param imediatamente e o produto perde posição rapidamente. Monitorar o saldo diariamente e alertar o cliente com pelo menos 2 dias de antecedência para evitar interrupções.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon warn">⚠️</div>
+        <div class="obs-body">
+          <h4>Nunca escalar campanha com ROAS negativo</h4>
+          <p>Aumentar orçamento em uma campanha que está gerando prejuízo só amplifica a perda. Antes de qualquer escalonamento, garantir que o ROAS está positivo por pelo menos 7 dias consecutivos.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon info">ℹ️</div>
+        <div class="obs-body">
+          <h4>Produto com estoque baixo não entra em Ads</h4>
+          <p>Impulsionar um produto com pouco estoque pode gerar um pico de vendas que esgota o item rapidamente, causando cancelamentos e penalização de reputação. Verificar estoque antes de incluir qualquer produto em campanha.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon danger">🚫</div>
+        <div class="obs-body">
+          <h4>O cliente não gerencia os Ads — nunca</h4>
+          <p>O acesso ao painel de Ads é exclusivo da RTZ. O cliente não deve alterar campanhas, lances ou segmentações por conta própria. Qualquer solicitação de mudança deve passar pela RTZ para ser avaliada e aplicada corretamente.</p>
+        </div>
+      </div>
+      <div class="obs-item">
+        <div class="obs-icon tip">💡</div>
+        <div class="obs-body">
+          <h4>Datas sazonais pedem budget extra</h4>
+          <p>Em Black Friday, Dia das Mães, Natal e outras datas de alto volume, o CPC sobe significativamente devido à maior competição. Planejar com o cliente um orçamento adicional para esses períodos com pelo menos 15 dias de antecedência.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONCLUSÃO ESPECIAL -->
+  <section class="section">
+    <div class="final-card">
+      <h3>Central de Documentação RTZ — Completa</h3>
+      <p>Todos os 8 POPs operacionais estão documentados e publicados. Do cadastro do primeiro cliente até a gestão avançada de campanhas de performance — a RTZ Marketplace tem agora um padrão claro para cada etapa do processo.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span><strong>RTZ Marketplace</strong> · Central de Documentação Interna</span>
+  <span>POP-009 · Versão 1.0 · Mai 2025</span>
+</footer>
+
+</body>
+</html>
